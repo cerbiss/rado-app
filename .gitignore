@@ -1,0 +1,19 @@
+# Reference material (screenshots, UI captures): kept on disk, too heavy for git.
+references/
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Instructions and notes for AI agents: kept on disk, not published.
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.opencode/
+.agents/
+.cursor/
+.cursorrules
+.windsurfrules
+.github/copilot-instructions.md
+app/docs/OVERHAUL-REPORT.md

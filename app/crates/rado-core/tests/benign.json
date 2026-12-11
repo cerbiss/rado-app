@@ -1,0 +1,122 @@
+[
+ {
+  "name": "installer-service.ps1",
+  "ext": "ps1",
+  "text": "# Acme Agent setup: unpack and register the service\n$root = Join-Path $env:ProgramFiles 'Acme'\nExpand-Archive -Path .\\acme-agent.zip -DestinationPath $root -Force\nNew-Service -Name AcmeAgent -BinaryPathName \"$root\\acme-agent.exe --service\" -StartupType Automatic\nStart-Service AcmeAgent\nWrite-Host 'Acme Agent installed and running.'\n"
+ },
+ {
+  "name": "backup-robocopy.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Nightly photo and document backup to the NAS\nrobocopy \"D:\\Photos\" \"\\\\nas\\backup\\Photos\" /MIR /R:3 /W:5 /LOG+:backup.log\nrobocopy \"D:\\Documents\" \"\\\\nas\\backup\\Documents\" /MIR /R:3 /W:5 /LOG+:backup.log\nif errorlevel 8 (\n  echo Backup finished with errors, see backup.log\n  exit /b 1\n)\necho Backup complete.\n"
+ },
+ {
+  "name": "restart-service-firewall.ps1",
+  "ext": "ps1",
+  "text": "# Admin helper: restart the print spooler and allow the printer port\nRestart-Service -Name Spooler -Force\nnetsh advfirewall firewall add rule name=\"Printer 9100\" dir=in action=allow protocol=TCP localport=9100\nGet-Service Spooler | Select-Object Name, Status\n"
+ },
+ {
+  "name": "game-launcher.bat",
+  "ext": "bat",
+  "text": "@echo off\ncd /d \"%~dp0\"\nstart \"\" \"bin\\game.exe\"\nstart \"\" \"bin\\overlay.exe\"\nstart \"\" \"tools\\updater.exe\" --silent\ntimeout /t 3 /nobreak >nul\nstart \"\" \"bin\\game.exe\" -play\n"
+ },
+ {
+  "name": "disk-cleanup.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Free disk space before the build\ndel /f /s /q \"%temp%\\*\" >nul 2>&1\nrd /s /q \"%temp%\\OldBuilds\" >nul 2>&1\ndel /f /s /q \"C:\\Windows\\Temp\\*\" >nul 2>&1\necho Cleanup complete.\n"
+ },
+ {
+  "name": "winget-upgrade.ps1",
+  "ext": "ps1",
+  "text": "# Keep developer machines patched\nwinget upgrade --all --silent --accept-source-agreements --accept-package-agreements\nchoco upgrade all -y\n"
+ },
+ {
+  "name": "log-rotation.ps1",
+  "ext": "ps1",
+  "text": "# Rotate logs older than 14 days and archive them\n$logDir = 'C:\\ProgramData\\Acme\\logs'\nGet-ChildItem $logDir -Filter *.log | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force\nCompress-Archive -Path \"$logDir\\*.log\" -DestinationPath \"$logDir\\archive.zip\" -Force\nWrite-Host 'Log rotation finished.'\n"
+ },
+ {
+  "name": "vendor-update.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Download the vendor update, verify its hash, then run it\nset \"URL=https://updates.vendor.example/agent/setup.exe\"\nset \"OUT=%temp%\\agent-setup.exe\"\npowershell -NoProfile -Command \"Invoke-WebRequest -Uri '%URL%' -OutFile '%OUT%'\"\nfor /f \"skip=1 delims=\" %%h in ('certutil -hashfile \"%OUT%\" SHA256') do set \"HASH=%%h\"\nif /i not \"%HASH%\"==\"6f2c0d9a4b8e1f3a5c7d9e0b2a4f6c8d1e3b5a7c9d0e2f4a6b8c0d1e3f5a7b9c\" (\n  echo Update hash mismatch, aborting.\n  exit /b 1\n)\nstart \"\" /wait \"%OUT%\" /silent\n"
+ },
+ {
+  "name": "map-drive.vbs",
+  "ext": "vbs",
+  "text": "' Map the shared drive at sign-in\nSet net = CreateObject(\"WScript.Network\")\nnet.MapNetworkDrive \"S:\", \"\\\\fileserver\\shared\"\nWScript.Echo \"Shared drive mapped.\"\n"
+ },
+ {
+  "name": "build.js",
+  "ext": "js",
+  "text": "const { spawn } = require('child_process');\nconst tasks = ['lint', 'bundle', 'test'];\nfor (const task of tasks) {\n  spawn('npm', ['run', task], { stdio: 'inherit' });\n}\n"
+ },
+ {
+  "name": "register-service-firewall.bat",
+  "ext": "bat",
+  "text": "@echo off\nsc create AcmeAgent binPath= \"C:\\Program Files\\Acme\\agent.exe\" start= auto\nsc start AcmeAgent\nnetsh advfirewall firewall add rule name=\"Acme Agent\" dir=in action=allow program=\"C:\\Program Files\\Acme\\agent.exe\" enable=yes\necho Service registered and port opened.\n"
+ },
+ {
+  "name": "cleanup-old-installers.ps1",
+  "ext": "ps1",
+  "text": "# Remove stale installers so the share does not fill up\n$dir = 'C:\\ProgramData\\Acme\\installers'\nGet-ChildItem $dir -Filter *.msi | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force\n"
+ },
+ {
+  "name": "dev-server.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Start the local development stack\nstart \"API\" cmd /c \"npm run api\"\nstart \"UI\" cmd /c \"npm run ui\"\nstart \"DB\" cmd /c \"docker compose up db\"\n"
+ },
+ {
+  "name": "silent-install.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Install without showing a console window\npowershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"%~dp0install.ps1\" -Quiet\necho Install finished.\n"
+ },
+ {
+  "name": "windows-update-cleanup.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Reset the Windows Update cache when updates get stuck\nnet stop wuauserv\ndel /q /f C:\\Windows\\SoftwareDistribution\\Download\\*.*\nnet start wuauserv\necho Windows Update cache cleared.\n"
+ },
+ {
+  "name": "uninstall-old-app.bat",
+  "ext": "bat",
+  "text": "@echo off\ntaskkill /f /im AcmeAgent.exe >nul 2>&1\nsc stop AcmeAgent\nsc delete AcmeAgent\nrd /s /q \"C:\\Program Files\\Acme\" >nul 2>&1\necho Removed.\n"
+ },
+ {
+  "name": "cleanup-cache.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Clear the app cache, then recreate it\nrd /s /q \"%localappdata%\\Acme\\Cache\" >nul 2>&1\nmkdir \"%localappdata%\\Acme\\Cache\"\necho Cache cleared.\n"
+ },
+ {
+  "name": "photo-import.bat",
+  "ext": "bat",
+  "text": "@echo off\nfor %%f in (\"%userprofile%\\Pictures\\*.jpg\") do (\n  copy \"%%f\" \"D:\\Archive\\\" >nul\n)\nstart notepad \"D:\\Archive\\import-log.txt\"\n"
+ },
+ {
+  "name": "verify-installer.ps1",
+  "ext": "ps1",
+  "text": "# Download the vendor installer and check its signature before running it\n$url = 'https://updates.vendor.example/agent/setup.exe'\n$out = Join-Path $env:TEMP 'agent-setup.exe'\nInvoke-WebRequest -Uri $url -OutFile $out\n$hash = (Get-FileHash $out -Algorithm SHA256).Hash\nif ($hash -ne '6F2C0D9A4B8E1F3A5C7D9E0B2A4F6C8D1E3B5A7C9D0E2F4A6B8C0D1E3F5A7B9C') { throw 'Installer hash mismatch' }\nStart-Process $out -ArgumentList '/silent' -Wait\n"
+ },
+ {
+  "name": "install-font.ps1",
+  "ext": "ps1",
+  "text": "# Install a font for all users\nCopy-Item .\\fonts\\AcmeSans.ttf \"$env:WINDIR\\Fonts\" -Force\nNew-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts' -Name 'Acme Sans (TrueType)' -Value 'AcmeSans.ttf' -PropertyType String -Force\nWrite-Host 'Font installed.'\n"
+ },
+ {
+  "name": "disk-space-report.ps1",
+  "ext": "ps1",
+  "text": "Get-PSDrive C | Select-Object Used,Free\nGet-Volume | Format-Table -AutoSize\n"
+ },
+ {
+  "name": "log-cleanup.bat",
+  "ext": "bat",
+  "text": "@echo off\nrem Keep only the last week of application logs\ndel /q \"%programdata%\\Acme\\logs\\*.log\" >nul 2>&1\necho Old logs removed.\n"
+ },
+ {
+  "name": "service-health-monitor.ps1",
+  "ext": "ps1",
+  "text": "# Keep the agent alive: check every 30 seconds\nwhile ($true) {\n  $svc = Get-Service AcmeAgent\n  if ($svc.Status -ne 'Running') { Restart-Service AcmeAgent }\n  Start-Sleep -Seconds 30\n}\n"
+ },
+ {
+  "name": "map-printer.vbs",
+  "ext": "vbs",
+  "text": "' Logon script: map the floor printer\nSet net = CreateObject(\"WScript.Network\")\nnet.AddWindowsPrinterConnection \"\\\\printserver\\Floor2\"\nnet.SetDefaultPrinter \"\\\\printserver\\Floor2\"\n"
+ }
+]

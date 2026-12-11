@@ -1,0 +1,50 @@
+;
+; rado_elam.inx: early-launch driver. Test machines only: it starts at boot.
+;
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = "System"
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+DriverVer   =
+CatalogFile = rado_elam.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %Disk%
+
+[SourceDisksFiles]
+rado_elam.sys = 1
+
+[DefaultInstall.NT$ARCH$]
+CopyFiles = Rado.Files
+
+[DefaultInstall.NT$ARCH$.Services]
+AddService = rado_elam,, Rado.Service
+
+[DefaultUninstall.NT$ARCH$]
+LegacyUninstall = 1
+
+[DefaultUninstall.NT$ARCH$.Services]
+DelService = rado_elam,0x200
+
+[Rado.Files]
+rado_elam.sys
+
+[Rado.Service]
+DisplayName    = %ServiceName%
+Description    = %ServiceDescription%
+ServiceType    = 1            ; SERVICE_KERNEL_DRIVER
+StartType      = 0            ; SERVICE_BOOT_START
+ErrorControl   = 1            ; a failure to load must not stop the boot
+LoadOrderGroup = "Early-Launch"
+ServiceBinary  = %13%\rado_elam.sys
+
+[Strings]
+Provider           = "RADO"
+Disk               = "RADO driver disk"
+ServiceName        = "RADO early launch"
+ServiceDescription = "Checks boot-start drivers against the RADO list"

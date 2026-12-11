@@ -1,0 +1,47 @@
+[package]
+name = "rado-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+base64 = "0.22"
+fancy-regex = "0.16"
+flate2 = "1"
+miniz_oxide = "0.8"
+goblin = { version = "0.10", default-features = false, features = ["std", "alloc", "pe32", "pe64", "endian_fd"] }
+notify = "8"
+rayon = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.8"
+ureq = "3"
+walkdir = "2"
+# Every default module stays, so any community rule still compiles. Only `generate-proto-code`
+# is left out: the crate ships that code already generated.
+yara-x = { version = "1", default-features = false, features = [
+    "constant-folding",
+    "default-modules",
+    "exact-atoms",
+    "fast-regexp",
+] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows-sys = { version = "0.61", features = [
+    "Wdk_System_Threading",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Security_WinTrust",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Antimalware",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+] }

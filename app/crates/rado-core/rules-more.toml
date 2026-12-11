@@ -1,0 +1,855 @@
+# Techniques added on top of rules.json. Patterns are literal strings: no double escaping.
+#
+#   ext      file types; @win = Windows scripts and shortcuts, @py, @sh, @web
+#   all      every pattern must match      none     none may match
+#   severe   true: reported as severe      process  also judges running command lines
+#   mitre    MITRE ATT&CK technique
+
+# ------------------------------------------------------------ credential theft
+[[technique]]
+name = "HackTool.Mimikatz.Command"
+ext = ["@win"]
+all = ['''(?i)\b(?:sekurlsa|lsadump|kerberos|dpapi|vault|crypto|privilege)::[a-z]{3,}''']
+severe = true
+process = true
+mitre = "T1003"
+fr = "Commande de Mimikatz pour voler des mots de passe"
+en = "Mimikatz command that steals passwords"
+
+[[technique]]
+name = "Suspicious.Stealer.LsassComsvcs"
+ext = ["@win"]
+all = ['''(?i)comsvcs(?:\.dll)?["']?\s*,?\s*(?:#\s*\+?0*24\b|minidump)''']
+severe = true
+process = true
+mitre = "T1003.001"
+fr = "Copie la mémoire des identifiants de Windows avec comsvcs"
+en = "Dumps Windows credential memory through comsvcs"
+
+[[technique]]
+name = "Suspicious.Stealer.ProcdumpLsass"
+ext = ["@win"]
+all = ['''(?i)\bprocdump(?:64)?(?:\.exe)?\b.{0,120}\blsass\b''']
+severe = true
+process = true
+mitre = "T1003.001"
+fr = "Copie la mémoire des identifiants avec ProcDump"
+en = "Dumps credential memory with ProcDump"
+
+[[technique]]
+name = "Suspicious.Stealer.RegistryHives"
+ext = ["@win"]
+all = ['''(?i)\breg(?:\.exe)?["']?\s+save\s+["']?hk(?:lm|ey_local_machine)\\(?:sam|security|system)\b''']
+severe = true
+process = true
+mitre = "T1003.002"
+fr = "Copie les ruches contenant les mots de passe Windows"
+en = "Copies the registry hives that hold Windows passwords"
+
+[[technique]]
+name = "Suspicious.Stealer.DomainDatabase"
+ext = ["@win"]
+all = ['''(?i)\bntdsutil(?:\.exe)?\b.{0,120}(?:\bifm\b|create\s+full)''']
+severe = true
+process = true
+mitre = "T1003.003"
+fr = "Extrait la base des comptes du domaine"
+en = "Extracts the domain account database"
+
+[[technique]]
+name = "Suspicious.Stealer.Kerberoast"
+ext = ["@win"]
+all = ['''(?i)invoke-kerberoast|\brubeus(?:\.exe)?["']?\s+(?:kerberoast|asreproast|dump|ptt|asktgt|harvest)''']
+severe = true
+process = true
+mitre = "T1558"
+fr = "Vole des tickets d’authentification Kerberos"
+en = "Steals Kerberos authentication tickets"
+
+[[technique]]
+name = "Suspicious.Stealer.BrowserCopy"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)(?:google\\+chrome|microsoft\\+edge|bravesoftware|opera software|mozilla\\+firefox|vivaldi)''',
+  '''(?i)login data|\\cookies|local state|logins\.json|key4\.db|\\web data''',
+  '''(?i)copy-item|\bcopy\b|xcopy|robocopy|copyfile|compress-archive|shutil\.|uploadfile|requests\.post|webhook''',
+]
+severe = true
+mitre = "T1555.003"
+fr = "Copie les mots de passe et cookies des navigateurs"
+en = "Copies browser passwords and cookies"
+
+[[technique]]
+name = "Suspicious.Stealer.DiscordToken"
+ext = ["@win", "@py", "js"]
+all = [
+  '''(?i)local storage\\+leveldb|local storage/leveldb''',
+  '''(?i)token|dQw4w9WgXcQ|mfa\\.|\[\\w-\]\{2\d\}''',
+  '''(?i)webhooks?|urlopen|requests\.post|invoke-restmethod|https?\.request''',
+]
+severe = true
+mitre = "T1539"
+fr = "Vole les jetons de connexion Discord"
+en = "Steals Discord sign-in tokens"
+
+[[technique]]
+name = "Suspicious.Stealer.CryptoWallet"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)\\+(?:exodus|electrum|atomic|ethereum\\+keystore|wallet\.dat|wallets)\b|nkbihfbeogaeaoehlefnkodbefgpgknn''',
+  '''(?i)copy-item|compress-archive|shutil\.(?:copy|make_archive)|uploadfile|webhook|requests\.post|invoke-restmethod''',
+]
+severe = true
+mitre = "T1005"
+fr = "Rassemble des portefeuilles de cryptomonnaie"
+en = "Collects cryptocurrency wallets"
+
+[[technique]]
+name = "Suspicious.Stealer.PasswordPrompt"
+ext = ["@win"]
+all = [
+  '''(?i)promptforcredential|get-credential''',
+  '''(?i)getnetworkcredential\(\)\.password''',
+  '''(?i)webhook|api\.telegram|discord(?:app)?\.com/api|send-mailmessage|pastebin''',
+]
+severe = true
+mitre = "T1056.002"
+fr = "Demande un mot de passe par une fausse fenêtre et l’envoie ailleurs"
+en = "Asks for a password in a fake prompt and sends it away"
+
+# ------------------------------------------------------------ spying
+[[technique]]
+name = "Suspicious.Spyware.Keylogger"
+ext = ["@win"]
+all = [
+  '''(?i)getasynckeystate|setwindowshookex|getkeyboardstate''',
+  '''(?i)add-content|out-file|writealltext|appendalltext|webclient|invoke-restmethod|send-mailmessage''',
+]
+severe = true
+mitre = "T1056.001"
+fr = "Enregistre les touches tapées"
+en = "Records what is typed"
+
+[[technique]]
+name = "Suspicious.Spyware.KeyloggerPython"
+ext = ["@py"]
+all = [
+  '''(?i)(?:from|import)\s+(?:pynput|keyboard|pyhook|pyxhook)\b''',
+  '''(?i)on_press|keyboard\.on_|hookkeyboard''',
+  '''(?i)requests\.post|smtplib|webhook|socket\.|ftplib''',
+]
+severe = true
+mitre = "T1056.001"
+fr = "Enregistre les touches et les envoie"
+en = "Records keystrokes and sends them"
+
+[[technique]]
+name = "Suspicious.Spyware.Webcam"
+ext = ["@py"]
+all = ['''(?i)videocapture\(\s*0''', '''(?i)requests\.post|smtplib|webhook|ftplib|\.sendall\(''']
+severe = true
+mitre = "T1125"
+fr = "Prend des images de la caméra et les envoie"
+en = "Takes camera pictures and sends them"
+
+[[technique]]
+name = "Suspicious.Spyware.Microphone"
+ext = ["@py"]
+all = ['''(?i)import\s+(?:pyaudio|sounddevice)''', '''(?i)requests\.post|smtplib|webhook|ftplib|\.sendall\(''']
+severe = false
+mitre = "T1123"
+fr = "Enregistre le micro et envoie le son"
+en = "Records the microphone and sends the sound"
+
+[[technique]]
+name = "Suspicious.Spyware.ScreenSend"
+ext = ["@py"]
+all = ['''(?i)imagegrab\.grab|pyautogui\.screenshot|mss\.mss\(''', '''(?i)discord(?:app)?\.com/api/webhooks|api\.telegram\.org|smtplib|ftplib''']
+severe = true
+mitre = "T1113"
+fr = "Prend des captures d’écran et les envoie"
+en = "Takes screenshots and sends them"
+
+[[technique]]
+name = "Suspicious.Spyware.ClipboardSend"
+ext = ["@win", "@py"]
+all = ['''(?i)get-clipboard|pyperclip\.paste''', '''(?i)discord(?:app)?\.com/api/webhooks|api\.telegram\.org''']
+severe = true
+mitre = "T1115"
+fr = "Envoie le contenu du presse-papiers"
+en = "Sends the clipboard away"
+
+# ------------------------------------------------------------ switching defences off
+[[technique]]
+name = "Suspicious.Defense.DefenderPolicy"
+ext = ["@win", "reg"]
+all = [
+  '''(?i)disableantispyware|disablerealtimemonitoring|disablebehaviormonitoring|disableonaccessprotection''',
+  '''(?i)reg(?:\.exe)?["']?\s+add|set-itemproperty|new-itemproperty|dword:0*1''',
+]
+severe = true
+process = true
+mitre = "T1562.001"
+fr = "Désactive l’antivirus par une stratégie du registre"
+en = "Turns the antivirus off through registry policy"
+
+[[technique]]
+name = "Suspicious.Defense.SecurityService"
+ext = ["@win"]
+all = ['''(?i)(?:\bsc(?:\.exe)?["']?\s+(?:stop|delete|config)|stop-service|\bnet\s+stop)\s+(?:-name\s+)?["']?(?:windefend|wdnissvc|sense|wdfilter|mpssvc|wscsvc|radoservice)\b''']
+severe = true
+process = true
+mitre = "T1562.001"
+fr = "Arrête un service de sécurité"
+en = "Stops a security service"
+
+[[technique]]
+name = "Suspicious.Defense.EventLogs"
+ext = ["@win"]
+all = ['''(?i)\bclear-eventlog\b|\bremove-eventlog\b|globalsession\.clearlog|wevtutil(?:\.exe)?["']?\s+(?:cl|clear-log)\s''']
+severe = false
+process = true
+mitre = "T1070.001"
+fr = "Efface les journaux d’événements"
+en = "Wipes the event logs"
+
+[[technique]]
+name = "Suspicious.Defense.EtwPatch"
+ext = ["@win"]
+all = ['''(?i)etweventwrite''', '''(?i)virtualprotect|writebyte|marshal\]::copy|getprocaddress''']
+severe = true
+mitre = "T1562.006"
+fr = "Rend aveugle la journalisation de Windows"
+en = "Blinds Windows event tracing"
+
+[[technique]]
+name = "Suspicious.Defense.AmsiPatch"
+ext = ["@win"]
+all = [
+  '''(?i)amsiscanbuffer|amsiopensession|amsiscanstring''',
+  '''(?i)virtualprotect|getprocaddress|marshal\]::copy|writeprocessmemory''',
+]
+severe = true
+mitre = "T1562.001"
+fr = "Neutralise l’analyse antivirus des scripts"
+en = "Patches out antivirus script scanning"
+
+[[technique]]
+name = "Suspicious.Defense.UacOff"
+ext = ["@win", "reg"]
+all = [
+  '''(?i)(?:enablelua|consentpromptbehavioradmin)["']?.{0,80}?(?:/d\s+0\b|-value\s+0\b|dword:0{8})''',
+]
+severe = true
+process = true
+mitre = "T1548.002"
+fr = "Désactive la confirmation administrateur de Windows"
+en = "Switches off the Windows administrator prompt"
+
+[[technique]]
+name = "Suspicious.Defense.TimeStomp"
+ext = ["@win"]
+all = ['''(?i)\.(?:creationtime|lastwritetime|lastaccesstime)\s*=\s*(?:\(get-item\s+[^)\r\n]{0,60}(?:system32|\\windows\\)|["']\d{1,2}/\d{1,2}/(?:19|200)\d)''']
+severe = false
+mitre = "T1070.006"
+fr = "Falsifie les dates des fichiers"
+en = "Fakes file dates"
+
+[[technique]]
+name = "Suspicious.Defense.SelfDelete"
+ext = ["@win"]
+all = ['''(?i)(?:ping\s+(?:127\.0\.0\.1|localhost)|timeout\s+/t\s+\d+).{0,80}&\s*del\s+(?:/\w\s+)*["']?%~?f?0''']
+severe = false
+mitre = "T1070.004"
+fr = "S’efface après exécution"
+en = "Deletes itself after running"
+
+[[technique]]
+name = "Suspicious.Defense.SafeModeBoot"
+ext = ["@win"]
+all = ['''(?i)\bbcdedit(?:\.exe)?\b.{0,80}safeboot\s+(?:minimal|network)''']
+severe = true
+process = true
+mitre = "T1562.009"
+fr = "Force le redémarrage en mode sans échec pour désactiver les protections"
+en = "Forces a Safe Mode restart to disable protection"
+
+[[technique]]
+name = "Suspicious.Defense.DownloadUnmark"
+ext = ["@win"]
+all = [
+  '''(?i)unblock-file|zone\.identifier''',
+  '''(?i)downloadfile|invoke-webrequest|\biwr\b|start-bitstransfer''',
+  '''(?i)start-process|invoke-item|&\s*["']?\$''',
+]
+severe = false
+mitre = "T1553.005"
+fr = "Retire la marque « venu d’Internet » puis lance le fichier"
+en = "Removes the downloaded-from-Internet mark, then runs the file"
+
+# ------------------------------------------------------------ persistence
+[[technique]]
+name = "Suspicious.Persistence.RunFromTemp"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)currentversion\\+run(?:once)?\b''',
+  '''(?i)reg(?:\.exe)?["']?\s+add|set-itemproperty|new-itemproperty|regwrite|setvalueex''',
+  '''(?i)%temp%|\$env:temp|\\+temp\\+|users\\+public|%public%''',
+]
+severe = false
+mitre = "T1547.001"
+fr = "Fait démarrer avec Windows un fichier d’un dossier temporaire"
+en = "Makes a file from a temporary folder start with Windows"
+
+[[technique]]
+name = "Suspicious.Persistence.Service"
+ext = ["@win"]
+all = ['''(?i)(?:\bsc(?:\.exe)?["']?\s+create|new-service).{0,200}(?:binpath\s*=|-binarypathname).{0,160}(?:appdata|\\temp\\|users\\public|%temp%|powershell|cmd(?:\.exe)?\s+/c|mshta)''']
+severe = true
+process = true
+mitre = "T1543.003"
+fr = "Installe un service qui lance un programme caché"
+en = "Installs a service that runs a hidden program"
+
+[[technique]]
+name = "Suspicious.Persistence.ScriptTask"
+ext = ["@win"]
+all = ['''(?is)schtasks(?:\.exe)?["']?\s.{0,80}/create.{0,400}(?:powershell.{0,80}(?:-e(?:nc\w*)?\s|-w\w*\s+hid)|mshta\s|wscript\s.{0,80}appdata)''']
+severe = true
+process = true
+mitre = "T1053.005"
+fr = "Planifie un script caché"
+en = "Schedules a hidden script"
+
+[[technique]]
+name = "Suspicious.Persistence.Debugger"
+ext = ["@win", "reg"]
+all = ['''(?is)image file execution options\\+[\w.]+\.exe["'\]]?.{0,200}["']?debugger["']?''']
+severe = true
+process = true
+mitre = "T1546.012"
+fr = "Détourne le lancement d’un programme"
+en = "Hijacks the launch of a program"
+
+[[technique]]
+name = "Suspicious.Persistence.PowerShellProfile"
+ext = ["@win"]
+all = [
+  '''(?i)(?:add-content|set-content|out-file)[^\r\n]{0,80}\$profile\b''',
+  '''(?i)downloadstring|invoke-webrequest|\biwr\b|\birm\b|frombase64string''',
+]
+severe = true
+mitre = "T1546.013"
+fr = "Se cache dans le profil PowerShell"
+en = "Hides in the PowerShell profile"
+
+[[technique]]
+name = "Suspicious.Persistence.ComHijack"
+ext = ["@win"]
+all = [
+  '''(?i)hkcu:?\\+(?:software\\+classes\\+)?clsid\\+\{[0-9a-f-]{36}\}\\+inprocserver32''',
+  '''(?i)set-itemproperty|new-item|reg(?:\.exe)?["']?\s+add|regwrite''',
+]
+severe = false
+mitre = "T1546.015"
+fr = "Détourne un composant COM de l’utilisateur"
+en = "Hijacks a per-user COM component"
+
+[[technique]]
+name = "Suspicious.Persistence.HiddenAccount"
+ext = ["@win"]
+all = [
+  '''(?i)\bnet1?\s+user\s+\S+\s+\S+\s+/add''',
+  '''(?i)localgroup\s+administrators.{0,80}/add|specialaccounts\\+userlist''',
+]
+severe = true
+process = true
+mitre = "T1136.001"
+fr = "Crée un compte administrateur"
+en = "Creates an administrator account"
+
+[[technique]]
+name = "Suspicious.Persistence.RemoteDesktop"
+ext = ["@win"]
+all = [
+  '''(?i)fdenytsconnections.{0,60}?(?:/d\s+0\b|-value\s+0\b)''',
+  '''(?i)advfirewall|netsh\s+firewall|enable-netfirewallrule|portproxy|\bnet\s+user\b''',
+]
+severe = true
+mitre = "T1021.001"
+fr = "Ouvre le bureau à distance et le pare-feu"
+en = "Opens Remote Desktop and the firewall"
+
+# ------------------------------------------------------------ looking around, spreading
+[[technique]]
+name = "Suspicious.Discovery.ReconReport"
+ext = ["@win"]
+all = [
+  '''(?i)\bwhoami\b''',
+  '''(?i)\bnet\s+(?:user|group|localgroup|view)\b|\bnltest\b''',
+  '''(?i)\bsysteminfo\b|ipconfig\s*/all''',
+  '''(?i)webhook|api\.telegram|invoke-restmethod|-infile\b|ftp\s+-s|curl[^\r\n]{0,80}\s-(?:f|d|t)\s''',
+]
+severe = true
+mitre = "T1082"
+fr = "Collecte des informations sur le PC et les envoie"
+en = "Gathers information about the PC and sends it"
+
+[[technique]]
+name = "Suspicious.Lateral.RemoteExecution"
+ext = ["@win"]
+all = ['''(?i)\bpsexec(?:64)?(?:\.exe)?["']?\s+(?:-\w+\s+)*\\\\[\w.*-]+|wmic(?:\.exe)?\s+/node:.{0,120}process\s+call\s+create''']
+severe = true
+process = true
+mitre = "T1021.002"
+fr = "Lance des commandes sur d’autres ordinateurs"
+en = "Runs commands on other computers"
+
+[[technique]]
+name = "Suspicious.Lateral.AdminShare"
+ext = ["@win"]
+all = ['''(?i)(?:\bcopy|xcopy|robocopy|copy-item)\b[^\r\n]{0,160}\\\\[\w.%$-]+\\(?:admin\$|c\$)''']
+severe = false
+mitre = "T1570"
+fr = "Copie des fichiers sur un autre ordinateur"
+en = "Copies files onto another computer"
+
+# ------------------------------------------------------------ remote control and sending out
+[[technique]]
+name = "Suspicious.Backdoor.PowerShellShell"
+ext = ["@win"]
+all = [
+  '''(?i)net\.sockets\.tcpclient''',
+  '''(?i)invoke-expression|\biex\b|cmd\.exe''',
+  '''(?i)getstream|streamreader''',
+]
+severe = true
+process = true
+mitre = "T1059.001"
+fr = "Donne le contrôle du PC à distance"
+en = "Gives remote control of the PC"
+
+[[technique]]
+name = "Suspicious.Backdoor.ShellTool"
+ext = ["@win"]
+all = ['''(?i)\binvoke-powershelltcp\b|\binvoke-conptyshell\b|\bpowercat\b[^\r\n]{0,60}\s-e\b|\bnc(?:at)?(?:\.exe)?["']?\s+(?:[^\r\n|&]{0,60}\s)?-e\s+(?:cmd|powershell)(?:\.exe)?\b''']
+severe = true
+process = true
+mitre = "T1059"
+fr = "Ouvre une porte dérobée avec un outil d’attaque"
+en = "Opens a backdoor with an attack tool"
+
+[[technique]]
+name = "Suspicious.Backdoor.UnixShell"
+ext = ["@sh"]
+all = ['''(?i)bash\s+-i\s+>&\s*/dev/tcp/|>\s*&?\s*/dev/tcp/\d{1,3}\.|\bnc(?:at)?\s+(?:[^\r\n|&]{0,60}\s)?-e\s+/bin/(?:ba)?sh|mkfifo\s+/tmp/\S+.{0,80}\|\s*/bin/(?:ba)?sh''']
+severe = true
+mitre = "T1059.004"
+fr = "Ouvre un accès à distance (reverse shell)"
+en = "Opens remote access (reverse shell)"
+
+[[technique]]
+name = "Suspicious.Backdoor.Tunnel"
+ext = ["@win", "@sh"]
+all = ['''(?i)\bngrok(?:\.exe)?["']?\s+tcp\s+(?:3389|22|445|5900)\b|\bplink(?:\.exe)?\b[^\r\n]{0,120}\s-R\s+\d+:(?:127\.0\.0\.1|localhost):3389''']
+severe = true
+process = true
+mitre = "T1572"
+fr = "Ouvre un tunnel vers ce PC depuis Internet"
+en = "Opens a tunnel into this PC from the Internet"
+
+[[technique]]
+name = "Suspicious.Backdoor.ChatBot"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)api\.telegram\.org/bot''',
+  '''(?i)getupdates''',
+  '''(?i)subprocess\.|os\.system|os\.popen|invoke-expression|\biex\b''',
+]
+severe = true
+mitre = "T1102.002"
+fr = "Exécute les ordres reçus d’une messagerie"
+en = "Runs orders received through a chat service"
+
+[[technique]]
+name = "Suspicious.Exfil.Webhook"
+ext = ["@win", "@py", "js"]
+all = [
+  '''(?i)discord(?:app)?\.com/api/webhooks/\d{6,}|api\.telegram\.org/bot\d{6,}:[\w-]+/send(?:document|photo|message)''',
+  '''(?i)\$env:(?:username|computername)|getuser\(\)|getnode\(\)|platform\.node|ipconfig|ipify|compress-archive|imagegrab''',
+]
+severe = true
+mitre = "T1567"
+fr = "Envoie des informations sur ce PC vers une messagerie"
+en = "Sends details of this PC to a chat service"
+
+[[technique]]
+name = "Suspicious.Exfil.PersonalFiles"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)compress-archive|zipfile\.zipfile|make_archive|\b7z(?:a)?(?:\.exe)?["']?\s+a\s''',
+  '''(?i)\\+(?:documents|desktop|downloads|pictures)\b|["'](?:documents|desktop)["']''',
+  '''(?i)\.uploadfile\(|ftp://|webhook|requests\.post|-infile\b|api\.telegram''',
+]
+severe = true
+mitre = "T1560.001"
+fr = "Archive des fichiers personnels et les envoie"
+en = "Packs personal files and sends them"
+
+# ------------------------------------------------------------ fetching and running
+[[technique]]
+name = "Suspicious.Downloader.FromBareAddress"
+ext = ["@win", "@sh", "@py"]
+all = [
+  '''(?i)(?:curl|wget|invoke-webrequest|\biwr\b|downloadstring|downloadfile|urlretrieve|requests\.get|bitsadmin)[^\r\n]{0,160}https?://\d{1,3}(?:\.\d{1,3}){3}''',
+  '''(?i)\|\s*(?:ba)?sh\b|\biex\b|invoke-expression|chmod\s+\+x|start-process|os\.startfile|subprocess|(?:^|&)\s*start\s''',
+]
+none = ['''https?://(?:127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)''']
+severe = true
+mitre = "T1105"
+fr = "Télécharge depuis une adresse brute puis exécute"
+en = "Downloads from a bare Internet address, then runs it"
+
+[[technique]]
+name = "Suspicious.Downloader.PasteSite"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)pastebin\.com/raw|rentry\.co/\w+/raw|paste\.ee/r/|transfer\.sh/|anonfiles\.com|hastebin\.com/raw''',
+  '''(?i)downloadstring|downloadfile|invoke-webrequest|invoke-restmethod|\biwr\b|\birm\b|\bcurl\b|requests\.get|urlopen''',
+  '''(?i)\biex\b|invoke-expression|exec\(|start-process|os\.startfile|subprocess''',
+]
+severe = true
+mitre = "T1105"
+fr = "Récupère du code sur un site de collage et l’exécute"
+en = "Fetches code from a paste site and runs it"
+
+[[technique]]
+name = "Suspicious.Downloader.ChatAttachment"
+ext = ["@win", "@py", "js"]
+all = ['''(?i)(?:cdn|media)\.discordapp\.(?:com|net)/attachments/[^\s"']{0,160}\.(?:exe|dll|scr|bat|cmd|ps1|vbs|jar|msi)\b''']
+severe = true
+mitre = "T1105"
+fr = "Télécharge un programme depuis une pièce jointe Discord"
+en = "Downloads a program from a Discord attachment"
+
+[[technique]]
+name = "Suspicious.Downloader.PythonRunner"
+ext = ["@py"]
+all = [
+  '''(?i)(?:urlretrieve|requests\.get|urlopen)\([^\r\n]{0,200}\.(?:exe|dll|scr|bat|ps1)\b''',
+  '''(?i)os\.startfile|subprocess\.(?:popen|run|call)|os\.system''',
+]
+severe = true
+mitre = "T1105"
+fr = "Télécharge un programme et le lance"
+en = "Downloads a program and starts it"
+
+# ------------------------------------------------------------ Windows tools turned against it
+[[technique]]
+name = "Suspicious.LOLBin.Cmstp"
+ext = ["@win"]
+all = ['''(?i)\bcmstp(?:\.exe)?["']?\s+(?:/\w+\s+)*/s\s+[^\r\n]{0,120}\.inf\b''']
+severe = true
+process = true
+mitre = "T1218.003"
+fr = "Exécute du code avec cmstp"
+en = "Runs code through cmstp"
+
+[[technique]]
+name = "Suspicious.LOLBin.DotNetRegistration"
+ext = ["@win"]
+all = ['''(?i)\b(?:regasm|regsvcs|installutil)(?:\.exe)?["']?\s+[^\r\n]{0,160}(?:\\appdata\\|\\temp\\|users\\public|%temp%|%appdata%)''']
+severe = true
+process = true
+mitre = "T1218.009"
+fr = "Exécute un programme caché avec un outil .NET de Windows"
+en = "Runs a hidden program through a .NET system tool"
+
+[[technique]]
+name = "Suspicious.LOLBin.MsBuildInline"
+ext = ["@win"]
+all = ['''(?i)\bmsbuild(?:\.exe)?["']?\s+[^\r\n]{0,80}(?:%temp%|%appdata%|\\appdata\\local\\temp|users\\public)[^\r\n]{0,120}\.(?:xml|csproj|proj)\b''']
+severe = true
+process = true
+mitre = "T1127.001"
+fr = "Compile et exécute du code caché avec MSBuild"
+en = "Builds and runs hidden code with MSBuild"
+
+[[technique]]
+name = "Suspicious.LOLBin.OdbcConf"
+ext = ["@win"]
+all = ['''(?i)\bodbcconf(?:\.exe)?\b[^\r\n]{0,80}\{?\s*regsvr\s''']
+severe = true
+process = true
+mitre = "T1218.008"
+fr = "Charge un code avec odbcconf"
+en = "Loads code through odbcconf"
+
+[[technique]]
+name = "Suspicious.LOLBin.Forfiles"
+ext = ["@win"]
+all = ['''(?i)\bforfiles(?:\.exe)?\b[^\r\n]{0,120}/c\s+["'][^\r\n]{0,80}(?:powershell|mshta|certutil|curl\s)''']
+severe = false
+process = true
+mitre = "T1202"
+fr = "Lance une commande détournée par forfiles"
+en = "Launches a command indirectly through forfiles"
+
+[[technique]]
+name = "Suspicious.LOLBin.Rundll32Disguise"
+ext = ["@win"]
+all = ['''(?i)\brundll32(?:\.exe)?["']?\s+["']?(?:%temp%|%appdata%|%public%|c:\\users\\[^"',]{1,80}?(?:\\appdata|\\public))\\[^"',]{1,80}\.(?:dat|tmp|log|jpg|png|txt|db)["']?\s*,''']
+severe = true
+process = true
+mitre = "T1218.011"
+fr = "Exécute une bibliothèque déguisée en fichier ordinaire"
+en = "Runs a library disguised as an ordinary file"
+
+[[technique]]
+name = "Suspicious.Driver.LoadFromUser"
+ext = ["@win"]
+all = ['''(?i)\bsc(?:\.exe)?["']?\s+create\s+\S+[^\r\n]{0,160}type\s*=\s*kernel[^\r\n]{0,200}(?:appdata|\\temp\\|users\\public|%temp%)''']
+severe = true
+process = true
+mitre = "T1068"
+fr = "Charge un pilote depuis un dossier utilisateur"
+en = "Loads a driver from a user folder"
+
+[[technique]]
+name = "Suspicious.Network.PortForward"
+ext = ["@win"]
+all = ['''(?i)\bnetsh(?:\.exe)?["']?\s+interface\s+portproxy\s+add\s+v4tov4''']
+severe = false
+process = true
+mitre = "T1090.001"
+fr = "Redirige un port réseau"
+en = "Forwards a network port"
+
+# ------------------------------------------------------------ code in another program
+[[technique]]
+name = "Suspicious.Injection.RemoteThread"
+ext = ["@win", "@py"]
+all = [
+  '''(?i)virtualallocex''',
+  '''(?i)writeprocessmemory''',
+  '''(?i)(?:createremotethread|ntcreatethreadex|queueuserapc|rtlcreateuserthread)\w{0,4}["']?\s*[(,)]|procaddress[^\r\n]{0,80}(?:createremotethread|ntcreatethreadex|queueuserapc|rtlcreateuserthread)''',
+]
+severe = true
+mitre = "T1055"
+fr = "Injecte du code dans un autre programme"
+en = "Injects code into another program"
+
+[[technique]]
+name = "Suspicious.Injection.PythonShellcode"
+ext = ["@py"]
+all = ['''(?i)windll\.kernel32\.virtualalloc''', '''(?i)createthread|rtlmovememory''']
+severe = true
+mitre = "T1055"
+fr = "Exécute du code machine en mémoire"
+en = "Runs machine code from memory"
+
+[[technique]]
+name = "Suspicious.Injection.Hollowing"
+ext = ["@win", "@py"]
+all = ['''(?i)(?:nt|zw)unmapviewofsection''', '''(?i)setthreadcontext|resumethread''']
+severe = true
+mitre = "T1055.012"
+fr = "Remplace le contenu d’un programme en cours"
+en = "Hollows out a running program"
+
+# ------------------------------------------------------------ damage
+[[technique]]
+name = "Suspicious.Ransom.Note"
+ext = ["txt", "hta", "html", "htm", "@win"]
+all = [
+  '''(?i)your\s+(?:\w+\s+){0,3}(?:files|documents|data|network)\s+(?:have\s+been|has\s+been|are|were)\s+(?:encrypted|locked)''',
+  '''(?i)bitcoin|\bbtc\b|monero|\bxmr\b|\.onion|tor browser''',
+  '''(?i)decrypt''',
+]
+severe = true
+mitre = "T1486"
+fr = "Demande de rançon : fichiers chiffrés contre paiement"
+en = "Ransom demand: files encrypted until you pay"
+
+[[technique]]
+name = "Suspicious.Ransom.StopsBackups"
+ext = ["@win"]
+all = ['''(?is)(?:(?:net\s+stop|sc\s+stop|stop-service|taskkill\s+/f\s+/im)\s[^\r\n]{0,60}(?:vss|sql|veeam|backup|exchange|oracle|sophos|memtas|mepocs|qbfc).{0,200}?){3}''']
+severe = true
+mitre = "T1489"
+fr = "Arrête les sauvegardes et bases de données avant de chiffrer"
+en = "Stops backups and databases ahead of encrypting"
+
+[[technique]]
+name = "Suspicious.Ransom.ShadowWipe"
+ext = ["@win"]
+all = ['''(?is)win32_shadowcopy.{0,160}(?:\.delete\(\)|remove-wmiobject|remove-ciminstance)|vssadmin(?:\.exe)?\s+resize\s+shadowstorage[^\r\n]{0,120}maxsize\s*=\s*\d{1,3}\s*mb''']
+severe = true
+process = true
+mitre = "T1490"
+fr = "Supprime les copies de sauvegarde de Windows"
+en = "Destroys Windows restore copies"
+
+[[technique]]
+name = "Suspicious.Destructive.UserData"
+ext = ["@win"]
+all = ['''(?i)(?:\bdel\s+(?:/[fsq]\s+){2,}|\brd\s+/s\s+/q\s+|remove-item\s+)["']?(?:%userprofile%|\$env:userprofile)(?:\\(?:documents|desktop|pictures))?(?:\\\*)?["']?(?:\s|$)''']
+severe = true
+process = true
+mitre = "T1485"
+fr = "Efface les fichiers personnels"
+en = "Deletes personal files"
+
+[[technique]]
+name = "Suspicious.Destructive.RawDisk"
+ext = ["@win", "@py"]
+all = ['''(?i)\\{2,}\.\\{1,2}physicaldrive0''', '''(?i)filestream|createfile|\.write\(|writeallbytes|['"]r?wb\+?['"]''']
+severe = true
+mitre = "T1561.002"
+fr = "Écrit directement sur le disque de démarrage"
+en = "Writes straight onto the boot disk"
+
+[[technique]]
+name = "Suspicious.Miner.Config"
+ext = ["@win", "@sh", "@py"]
+all = ['''(?i)stratum\+(?:tcp|ssl|udp)://|\bxmrig\b[^\r\n]{0,200}(?:\s-o\s|--url)|--donate-level''']
+severe = true
+process = true
+mitre = "T1496"
+fr = "Mine de la cryptomonnaie avec ce PC"
+en = "Mines cryptocurrency with this PC"
+
+# ------------------------------------------------------------ web server backdoors
+[[technique]]
+name = "WebShell.PHP"
+ext = ["php"]
+all = ['''(?i)\b(?:eval|assert|system|passthru|shell_exec|exec|popen|proc_open)\s*\(\s*(?:(?:base64_decode|gzinflate|str_rot13|stripslashes)\s*\(\s*)*\$_(?:get|post|request|cookie)\b''']
+severe = true
+mitre = "T1505.003"
+fr = "Porte dérobée web : exécute ce que n’importe qui envoie"
+en = "Web backdoor: runs whatever anyone sends"
+
+[[technique]]
+name = "WebShell.PHP.Packed"
+ext = ["php"]
+all = ['''(?i)eval\s*\(\s*(?:gzinflate|gzuncompress|str_rot13|strrev)\s*\(\s*(?:base64_decode|str_rot13)''']
+severe = true
+mitre = "T1505.003"
+fr = "Code PHP caché et exécuté"
+en = "Hidden PHP code that is executed"
+
+[[technique]]
+name = "WebShell.ASP"
+ext = ["asp", "aspx"]
+all = ['''(?i)(?:\bexecute(?:global)?|\beval)\s*\(?\s*request\s*[\[(.]|(?:process\.start|processstartinfo)\s*\([^\r\n]{0,120}request(?:\.(?:form|querystring|item))?\s*[\[(]''']
+severe = true
+mitre = "T1505.003"
+fr = "Porte dérobée web : exécute des commandes reçues"
+en = "Web backdoor: runs commands it receives"
+
+[[technique]]
+name = "WebShell.JSP"
+ext = ["jsp"]
+all = ['''(?i)(?:getruntime\(\)\s*\.exec|new\s+processbuilder)\s*\([^\r\n]{0,80}request\.getparameter''']
+severe = true
+mitre = "T1505.003"
+fr = "Porte dérobée web Java"
+en = "Java web backdoor"
+
+# ------------------------------------------------------------ hidden code and lures
+[[technique]]
+name = "Suspicious.Python.ExecHidden"
+ext = ["@py"]
+all = ['''(?i)\bexec\s*\(\s*(?:__import__\(\s*['"](?:base64|zlib|marshal)['"]\s*\)|(?:base64\.b(?:64|85)decode|zlib\.decompress|marshal\.loads)\s*\()''']
+severe = true
+mitre = "T1027"
+fr = "Exécute du code Python caché"
+en = "Executes hidden Python code"
+
+[[technique]]
+name = "Suspicious.Script.ActiveXDropper"
+ext = ["js", "jse", "wsf", "hta"]
+all = [
+  '''(?i)(?:msxml2|microsoft)\.xmlhttp|winhttp\.winhttprequest''',
+  '''(?i)adodb\.stream''',
+  '''(?i)wscript\.shell|shell\.application''',
+]
+severe = true
+mitre = "T1059.007"
+fr = "Télécharge un fichier, l’enregistre et le lance"
+en = "Downloads a file, saves it and runs it"
+
+[[technique]]
+name = "Suspicious.Script.HtaLauncher"
+ext = ["hta"]
+all = ['''(?i)wscript\.shell|shell\.application''', '''(?i)\bpowershell\b|cmd(?:\.exe)?\s*/c''']
+severe = true
+mitre = "T1218.005"
+fr = "Une page HTA lance des commandes"
+en = "An HTA page launches commands"
+
+[[technique]]
+name = "Suspicious.Phishing.ClickFix"
+ext = ["html", "htm"]
+all = [
+  '''(?i)clipboard\.writetext|execcommand\(\s*['"]copy['"]''',
+  '''(?i)powershell(?:\.exe)?\s|mshta(?:\.exe)?\s|cmd(?:\.exe)?\s*/c\s''',
+  '''(?i)captcha|not a robot|verify (?:you(?:'re| are)|that you)|ctrl\s*\+\s*v|win(?:dows)?(?:\s+key)?\s*\+\s*r''',
+]
+severe = true
+mitre = "T1204.004"
+fr = "Fausse vérification qui vous fait coller une commande"
+en = "Fake check that gets you to paste a command"
+
+[[technique]]
+name = "Suspicious.Phishing.ClickFix"
+ext = ["js"]
+all = [
+  '''(?i)clipboard\.writetext|execcommand\(\s*['"]copy['"]''',
+  '''(?i)powershell(?:\.exe)?\s|mshta(?:\.exe)?\s|cmd(?:\.exe)?\s*/c\s''',
+  '''(?i)captcha|not a robot|verify (?:you(?:'re| are)|that you)|win(?:dows)?(?:\s+key)?\s*\+\s*r''',
+]
+severe = true
+mitre = "T1204.004"
+fr = "Fausse vérification qui vous fait coller une commande"
+en = "Fake check that gets you to paste a command"
+
+[[technique]]
+name = "Suspicious.Macro.AutoRun"
+ext = ["vba", "bas"]
+all = [
+  '''(?i)\b(?:auto_?open|auto_?close|document_open|workbook_open)\b''',
+  '''(?i)\bshell\s*\(|wscript\.shell|shell\.application|urldownloadtofile|powershell|msxml2\.xmlhttp''',
+]
+severe = true
+mitre = "T1204.002"
+fr = "Macro qui lance un programme dès l’ouverture du document"
+en = "Macro that runs a program as soon as the document opens"
+
+[[technique]]
+name = "Suspicious.Script.AutoIt"
+ext = ["au3"]
+all = ['''(?i)\binetget(?:data)?\s*\(''', '''(?i)\brun(?:wait)?\s*\(|shellexecute''']
+severe = true
+mitre = "T1059.010"
+fr = "Script AutoIt qui télécharge et lance"
+en = "AutoIt script that downloads and runs"
+
+[[technique]]
+name = "Suspicious.Script.AutoHotkey"
+ext = ["ahk"]
+all = ['''(?i)\burldownloadtofile\b''', '''(?im)^\s*run(?:wait)?\b''']
+severe = false
+mitre = "T1059.010"
+fr = "Script AutoHotkey qui télécharge et lance"
+en = "AutoHotkey script that downloads and runs"
+
+[[technique]]
+name = "Suspicious.Remote.UnattendedAccess"
+ext = ["@win"]
+all = ['''(?i)\b(?:anydesk|rustdesk|screenconnect|atera|splashtop)\b[^\r\n]{0,160}(?:--set-password|--password)|echo\s+\S+\s*\|\s*[^\r\n]{0,80}anydesk(?:\.exe)?["']?\s+--set-password''']
+severe = true
+process = true
+mitre = "T1219"
+fr = "Installe un accès à distance avec mot de passe caché"
+en = "Sets up remote access with a planted password"

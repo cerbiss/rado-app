@@ -1,0 +1,24 @@
+[package]
+name = "rado-app"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "rado_app_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "rado"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rado-core = { path = "../crates/rado-core" }
+rado-ipc = { path = "../crates/rado-ipc" }
+rado-svc = { path = "../crates/rado-svc" }
+tauri = { version = "2", default-features = false, features = ["wry", "compression", "common-controls-v6", "tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"

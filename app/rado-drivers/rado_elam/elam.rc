@@ -1,0 +1,29 @@
+/*
+ * Resources of rado_elam.sys.
+ *
+ * The MicrosoftElamCertificateInfo resource names the certificate that signs the
+ * anti-malware user-mode service, so that Windows can start that service as a protected
+ * process. It is only meaningful for a Microsoft-signed ELAM driver (or in test-signing
+ * mode). Build with:  Build-Drivers.ps1 -ElamCertHash <SHA-256 of your certificate TBS>
+ */
+#include <windows.h>
+#include <ntverp.h>
+
+#define VER_FILETYPE VFT_DRV
+#define VER_FILESUBTYPE VFT2_DRV_SYSTEM
+#define VER_FILEDESCRIPTION_STR "RADO early-launch anti-malware driver"
+#define VER_INTERNALNAME_STR "rado_elam.sys"
+#define VER_ORIGINALFILENAME_STR "rado_elam.sys"
+#include <common.ver>
+
+#ifdef RADO_HAVE_ELAM_CERT
+#include "elam_cert.h" /* written by Build-Drivers.ps1: RADO_ELAM_CERT_HASH */
+
+MicrosoftElamCertificateInfo MSElamCertInfoID
+BEGIN
+    1,                        /* number of entries */
+    RADO_ELAM_CERT_HASH,      /* certificate to-be-signed hash */
+    0x800C,                   /* its algorithm: SHA-256 */
+    L"1.3.6.1.5.5.7.3.3\0"    /* required purpose: code signing */
+END
+#endif

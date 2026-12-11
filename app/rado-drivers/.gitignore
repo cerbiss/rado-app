@@ -1,0 +1,8 @@
+out/
+x64/
+*.user
+rado_elam/elam_cert.h
+# Signing material never belongs in the repository.
+*.pfx
+*.cer
+*.pvk

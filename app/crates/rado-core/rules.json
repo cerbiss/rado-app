@@ -1,0 +1,2241 @@
+{
+ "threshold": 6,
+ "sets": {
+  "common": [
+   {
+    "pattern": "(?i)\\bmsg(?:\\.exe)?\\s+(?:\\*|%username%|/server:)",
+    "min": 0,
+    "points": 4,
+    "category": "popup",
+    "fr": "Envoie des fenêtres pop-up avec la commande msg",
+    "en": "Sends pop-up windows with the msg command"
+   },
+   {
+    "pattern": "(?i)\\bmshta(?:\\.exe)?\\s+[\\x22\\x27]?(?:vbscript|javascript):",
+    "min": 0,
+    "points": 5,
+    "category": "popup",
+    "fr": "Ouvre des pop-up avec mshta (script écrit directement dans la commande)",
+    "en": "Opens pop-ups through mshta (script written straight into the command)"
+   },
+   {
+    "pattern": "(?i)\\becho\\s+[^\\r\\n]*\\bmsgbox\\b[^\\r\\n]*>{1,2}\\s*\\S+\\.vbs",
+    "min": 0,
+    "points": 4,
+    "category": "popup",
+    "fr": "Fabrique un fichier VBS qui affiche des pop-up",
+    "en": "Builds a VBS file that shows pop-ups"
+   },
+   {
+    "pattern": "(?i)powershell[^\\r\\n]{0,200}(?:messagebox|presentationframework|system\\.windows\\.forms)",
+    "min": 0,
+    "points": 3,
+    "category": "popup",
+    "fr": "Affiche des fenêtres avec PowerShell",
+    "en": "Shows windows through PowerShell"
+   },
+   {
+    "pattern": "(?i)\\bnet\\s+send\\b",
+    "min": 0,
+    "points": 3,
+    "category": "popup",
+    "fr": "Envoie des messages pop-up réseau (net send)",
+    "en": "Sends network pop-up messages (net send)"
+   },
+   {
+    "pattern": "(?i)start\\s*menu\\\\programs\\\\startup",
+    "min": 0,
+    "points": 4,
+    "category": "persistence",
+    "fr": "Écrit dans le dossier Démarrage (se relance à chaque ouverture de session)",
+    "en": "Writes to the Startup folder (runs again at every sign-in)"
+   },
+   {
+    "pattern": "(?i)\\breg(?:\\.exe)?\\s+add\\b[^\\r\\n]{0,200}\\\\run(?:once)?\\b",
+    "min": 0,
+    "points": 4,
+    "category": "persistence",
+    "fr": "Ajoute un lancement automatique au démarrage de Windows",
+    "en": "Adds itself to Windows startup"
+   },
+   {
+    "pattern": "(?i)\\bschtasks(?:\\.exe)?\\s+/create\\b",
+    "min": 0,
+    "points": 3,
+    "category": "persistence",
+    "fr": "Crée une tâche planifiée",
+    "en": "Creates a scheduled task"
+   },
+   {
+    "pattern": "(?i)\\battrib\\s+\\+h\\s+\\+s",
+    "min": 0,
+    "points": 2,
+    "category": "persistence",
+    "fr": "Cache des fichiers (attributs masqué + système)",
+    "en": "Hides files (hidden and system attributes)"
+   },
+   {
+    "pattern": "(?i)\\bshutdown(?:\\.exe)?\\s+[/-](?:s|r|p)\\b",
+    "min": 0,
+    "points": 7,
+    "category": "destructive",
+    "fr": "Commande d'arrêt ou de redémarrage du PC",
+    "en": "Shuts down or restarts the PC"
+   },
+   {
+    "pattern": "(?i)\\bshutdown(?:\\.exe)?[^\\r\\n]*[/-]t\\s+0\\b",
+    "min": 0,
+    "points": 2,
+    "category": "destructive",
+    "fr": "Extinction immédiate (délai 0)",
+    "en": "Powers off immediately (0 second delay)"
+   },
+   {
+    "pattern": "(?i)\\b(?:stop-computer|restart-computer)\\b",
+    "min": 0,
+    "points": 7,
+    "category": "destructive",
+    "fr": "Commande PowerShell d’arrêt ou de redémarrage du PC",
+    "en": "PowerShell command that shuts down or restarts the PC"
+   },
+   {
+    "pattern": "(?i)\\btaskkill(?:\\.exe)?\\s+[^\\r\\n]{0,40}/im\\s+(?:explorer|svchost|csrss|winlogon|lsass|wininit|services|taskmgr)\\.exe",
+    "min": 0,
+    "points": 5,
+    "category": "destructive",
+    "fr": "Arrête des processus essentiels de Windows (explorer, svchost…)",
+    "en": "Kills essential Windows processes (explorer, svchost…)"
+   },
+   {
+    "pattern": "(?i)\\b(?:del|erase)\\b[^\\r\\n]{0,80}(?:system32|syswow64|winsxs|%systemroot%|%windir%)",
+    "min": 0,
+    "points": 6,
+    "category": "destructive",
+    "fr": "Supprime des fichiers système Windows",
+    "en": "Deletes Windows system files"
+   },
+   {
+    "pattern": "(?i)\\bformat(?:\\.com)?\\s+[a-z]:",
+    "min": 0,
+    "points": 6,
+    "category": "destructive",
+    "fr": "Tente de formater un disque",
+    "en": "Tries to format a drive"
+   },
+   {
+    "pattern": "(?im)\\b(?:rd|rmdir)\\b[^\\r\\n]{0,20}/s[^\\r\\n]{0,20}/q[^\\r\\n]{0,30}%(?:userprofile|homepath|systemdrive|homedrive)%(?:\\\\(?:documents|desktop|pictures|videos|music|downloads))?(?:\\\\\\*(?:\\.\\*)?)?\\\\?(?:[\"\\x27\\s&|)]|$)",
+    "min": 0,
+    "points": 5,
+    "category": "destructive",
+    "fr": "Efface tout le dossier personnel ou le disque système",
+    "en": "Wipes your whole user folder or system drive"
+   },
+   {
+    "pattern": "(?i)disabletaskmgr|disableregistrytools|disablecmd\\b|nocontrolpanel",
+    "min": 0,
+    "points": 5,
+    "category": "destructive",
+    "fr": "Bloque le Gestionnaire des tâches, le registre ou le panneau de configuration",
+    "en": "Locks Task Manager, the registry or Control Panel"
+   },
+   {
+    "pattern": "(?i)rundll32(?:\\.exe)?\\s+user32(?:\\.dll)?\\s*,\\s*(?:lockworkstation|swapmousebutton)",
+    "min": 0,
+    "points": 4,
+    "category": "annoy",
+    "fr": "Verrouille la session ou inverse les boutons de la souris",
+    "en": "Locks your session or swaps the mouse buttons"
+   },
+   {
+    "pattern": "(?i)rundll32(?:\\.exe)?\\s+keyboard\\s*,\\s*disable",
+    "min": 0,
+    "points": 5,
+    "category": "annoy",
+    "fr": "Désactive le clavier",
+    "en": "Disables the keyboard"
+   },
+   {
+    "pattern": "(?i)\\{(?:capslock|numlock|scrolllock)\\}",
+    "min": 0,
+    "points": 3,
+    "category": "annoy",
+    "fr": "Fait clignoter les touches Verr. Maj / Verr. Num",
+    "en": "Makes Caps Lock and Num Lock blink"
+   },
+   {
+    "pattern": "(?i)set\\s+cdaudio\\s+door\\s+open|wmplayer\\.ocx|cdromcollection",
+    "min": 0,
+    "points": 3,
+    "category": "annoy",
+    "fr": "Ouvre le lecteur CD en boucle",
+    "en": "Opens the CD tray over and over"
+   },
+   {
+    "pattern": "(?i)\\x07{3,}",
+    "min": 0,
+    "points": 2,
+    "category": "annoy",
+    "fr": "Bips sonores répétés",
+    "en": "Beeps repeatedly"
+   },
+   {
+    "pattern": "(?i)\\bcertutil(?:\\.exe)?[^\\r\\n]{0,80}-urlcache",
+    "min": 0,
+    "points": 4,
+    "category": "download",
+    "fr": "Télécharge un fichier avec certutil",
+    "en": "Downloads a file with certutil"
+   },
+   {
+    "pattern": "(?i)\\bbitsadmin(?:\\.exe)?\\s+/transfer",
+    "min": 0,
+    "points": 4,
+    "category": "download",
+    "fr": "Télécharge un fichier avec bitsadmin",
+    "en": "Downloads a file with bitsadmin"
+   },
+   {
+    "pattern": "(?i)\\bcurl\\b[^\\r\\n]{0,150}\\.(?:exe|bat|ps1|vbs|dll)\\b",
+    "min": 0,
+    "points": 3,
+    "category": "download",
+    "fr": "Télécharge un exécutable avec curl",
+    "en": "Downloads a program with curl"
+   },
+   {
+    "pattern": "(?i)powershell[^\\r\\n]{0,200}(?:downloadstring|start-bitstransfer|(?:invoke-webrequest|\\biwr\\b)[^\\r\\n]{0,120}\\|\\s*(?:iex|invoke-expression))",
+    "min": 0,
+    "points": 4,
+    "category": "download",
+    "fr": "Télécharge du contenu depuis Internet avec PowerShell",
+    "en": "Downloads content from the Internet with PowerShell"
+   },
+   {
+    "pattern": "(?i)\\b(?:mshta|regsvr32|rundll32)(?:\\.exe)?\\b[^\\r\\n]{0,160}https?://",
+    "min": 0,
+    "points": 5,
+    "category": "download",
+    "fr": "Un programme signé de Windows (mshta, regsvr32, rundll32) va chercher du contenu sur Internet",
+    "en": "A signed Windows binary (mshta, regsvr32, rundll32) fetches content from the Internet"
+   },
+   {
+    "pattern": "(?i)\\bcomsvcs(?:\\.dll)?\\s*,\\s*(?:minidump\\b|#24\\b)",
+    "min": 0,
+    "points": 6,
+    "category": "exfiltration",
+    "fr": "Vide la mémoire du processus LSASS via comsvcs.dll (vol de mots de passe)",
+    "en": "Dumps LSASS memory through comsvcs.dll (password theft)"
+   },
+   {
+    "pattern": "(?is)\\bnetsh\\s+advfirewall\\s+set\\s+(?:allprofiles|currentprofile)\\s+state\\s+off",
+    "min": 0,
+    "points": 6,
+    "category": "defense",
+    "fr": "Tente de désactiver le pare-feu Windows",
+    "en": "Tries to turn off the Windows firewall"
+   },
+   {
+    "pattern": "(?i)\\bset-netfirewallprofile\\b[^\\r\\n]{0,120}-enabled\\s+(?:false|\\$false|0)",
+    "min": 0,
+    "points": 6,
+    "category": "defense",
+    "fr": "Désactive le pare-feu Windows avec la commande PowerShell",
+    "en": "Turns the Windows firewall off with the PowerShell cmdlet"
+   },
+   {
+    "pattern": "(?i)\\bwin32_shadowcopy\\b[\\s\\S]{0,160}?(?:\\.delete\\s*\\(|remove-ciminstance|remove-wmiobject)",
+    "min": 0,
+    "points": 6,
+    "category": "destructive",
+    "fr": "Supprime les clichés instantanés (copies d'ombre) via WMI, ce qui empêche la restauration",
+    "en": "Deletes shadow copies through WMI, which blocks restoration"
+   },
+   {
+    "pattern": "(?i)\\bregwrite\\b[\\s\\S]{0,240}\\\\run(?:once)?\\b",
+    "min": 0,
+    "points": 4,
+    "category": "persistence",
+    "fr": "Écrit une clé de démarrage automatique (Run/RunOnce) via RegWrite",
+    "en": "Writes an auto-start key (Run/RunOnce) through RegWrite"
+   }
+  ],
+  "batch": [
+   {
+    "pattern": "(?i)%0\\s*\\|\\s*%0",
+    "min": 0,
+    "points": 10,
+    "category": "spawn",
+    "fr": "Bombe logique (%0|%0) : le script se multiplie jusqu'à saturer le PC",
+    "en": "Fork bomb (%0|%0): the script multiplies until the PC freezes"
+   },
+   {
+    "pattern": "(?i)\\bstart\\b[^\\r\\n]{0,60}(?:%0|%~f0|%~nx0|%~dpnx0)",
+    "min": 0,
+    "points": 6,
+    "category": "spawn",
+    "fr": "Le script se relance lui-même (fenêtres en cascade)",
+    "en": "The script relaunches itself (cascading windows)"
+   },
+   {
+    "pattern": "(?i)\\bcall\\s+(?:%0|%~f0|%~dpnx0|%~nx0)",
+    "min": 0,
+    "points": 5,
+    "category": "spawn",
+    "fr": "Le script se rappelle lui-même",
+    "en": "The script calls itself again"
+   },
+   {
+    "pattern": "(?i)\\bfor\\s+/l\\s+[^\\r\\n]{0,60}\\bdo\\s+\\(?\\s*start\\b",
+    "min": 0,
+    "points": 6,
+    "category": "spawn",
+    "fr": "Ouvre des fenêtres en masse (for /l … start)",
+    "en": "Opens windows in bulk (for /l … start)"
+   },
+   {
+    "pattern": "(?i)\\bcopy\\b[^\\r\\n]{0,40}(?:%0|%~f0|%~dpnx0|%~nx0)",
+    "min": 0,
+    "points": 4,
+    "category": "persistence",
+    "fr": "Se copie lui-même ailleurs sur le disque",
+    "en": "Copies itself elsewhere on the disk"
+   },
+   {
+    "pattern": "(?i)\\bstart\\b[^\\r\\n]*https?://",
+    "min": 4,
+    "points": 4,
+    "category": "popup",
+    "fr": "Ouvre de nombreux sites web automatiquement (onglets en rafale)",
+    "en": "Opens many websites on its own (a burst of tabs)"
+   },
+   {
+    "pattern": "(?i)\\bstart\\b\\s+(?:\\x22[^\\x22]*\\x22\\s+)?(?:cmd(?:\\.exe)?|%comspec%|notepad(?:\\.exe)?|calc(?:\\.exe)?|mspaint(?:\\.exe)?|explorer(?:\\.exe)?|powershell(?:\\.exe)?|wordpad(?:\\.exe)?|write(?:\\.exe)?|taskmgr(?:\\.exe)?)\\b",
+    "min": 5,
+    "points": 6,
+    "category": "spawn",
+    "fr": "Ouvre un très grand nombre de fenêtres ou programmes (5 ouvertures ou plus)",
+    "en": "Opens a lot of windows or programs (5 or more)"
+   },
+   {
+    "pattern": "(?ims)(?:for\\s+/l\\b|^\\s*:\\w+|\\bgoto\\s+:?\\w+)[\\s\\S]{0,900}?\\bstart\\b[^\\r\\n]{0,180}(?:cmd(?:\\.exe)?|%comspec%|\\\\cmd\\.exe)",
+    "min": 0,
+    "points": 7,
+    "category": "spawn",
+    "fr": "Boucle ou répétition qui ouvre des fenêtres CMD",
+    "en": "A loop that keeps opening command windows"
+   },
+   {
+    "pattern": "(?i)\\bstart\\b[^\\r\\n]{0,100}(?:cmd(?:\\.exe)?|%comspec%|\\\\cmd\\.exe)\\s*(?:[\\r\\n]|$)",
+    "min": 2,
+    "points": 4,
+    "category": "spawn",
+    "fr": "Ouvre plusieurs fenêtres CMD",
+    "en": "Opens several command windows"
+   },
+   {
+    "pattern": "(?is)\\becho\\b[^\\r\\n]{0,240}>(?:>|)\\s*[^\\r\\n]+[\\s\\S]{0,500}?\\bstart\\b\\s+(?:\\x22[^\\x22]*\\x22\\s+)?(?:notepad(?:\\.exe)?|write(?:\\.exe)?)\\b",
+    "min": 0,
+    "points": 5,
+    "category": "annoy",
+    "fr": "Écrit automatiquement dans un fichier puis ouvre le Bloc-notes",
+    "en": "Writes into a file, then opens Notepad"
+   },
+   {
+    "pattern": "(?i)\\bstart\\b\\s+(?:\\x22[^\\x22]*\\x22\\s+)?(?:notepad(?:\\.exe)?|write(?:\\.exe)?)\\b",
+    "min": 5,
+    "points": 6,
+    "category": "annoy",
+    "fr": "Ouvre le Bloc-notes de façon répétée (5 ouvertures ou plus)",
+    "en": "Opens Notepad again and again (5 times or more)"
+   },
+   {
+    "pattern": "(?im)^\\s*(?:echo|set\\s+/p)\\s+[^\\r\\n]{1,200}\\s*>+\\s*[^\\r\\n]+$",
+    "min": 0,
+    "points": 1,
+    "category": "annoy",
+    "fr": "Écrit automatiquement du texte dans un fichier par redirection",
+    "en": "Writes text into a file by redirection"
+   },
+   {
+    "pattern": "(?is)\\b(?:sc\\s+stop|net\\s+stop)\\b.{0,160}(?:windefend|securityhealth| sense| wscsvc)",
+    "min": 0,
+    "points": 5,
+    "category": "defense",
+    "fr": "Tente d'arrêter un service de sécurité Windows",
+    "en": "Tries to stop a Windows security service"
+   },
+   {
+    "pattern": "(?is)\\b(?:reg\\s+add|reg\\.exe\\s+add)\\b.{0,220}(?:disableantispyware|disablerealtimemonitoring|disablebehaviorMonitoring|tamperprotection)",
+    "min": 0,
+    "points": 6,
+    "category": "defense",
+    "fr": "Modifie le registre pour affaiblir Microsoft Defender",
+    "en": "Edits the registry to weaken Microsoft Defender"
+   },
+   {
+    "pattern": "(?is)\\breg\\s+add\\b.{0,180}(?:policies\\\\system|\\\\system\\\\currentcontrolset\\\\services\\\\).*?(?:enablelua\\s+0|consentpromptbehavioradmin\\s+0)",
+    "min": 0,
+    "points": 5,
+    "category": "defense",
+    "fr": "Modifie des paramètres de sécurité ou de contrôle de compte Windows",
+    "en": "Changes security or User Account Control settings"
+   },
+   {
+    "pattern": "(?is)\\b(?:vssadmin|wmic|wbadmin)\\b.{0,180}(?:delete|remove).{0,100}(?:shadow|backup|catalog)",
+    "min": 0,
+    "points": 6,
+    "category": "destructive",
+    "fr": "Tente de supprimer des copies de sauvegarde ou clichés système",
+    "en": "Tries to delete backups or system snapshots"
+   },
+   {
+    "pattern": "(?is)\\b(?:bitsadmin|certutil|curl|wget)\\b.{0,220}(?:https?://|ftp://).{0,220}(?:\\.exe|\\.dll|\\.bat|\\.cmd|\\.ps1|\\.vbs)",
+    "min": 0,
+    "points": 5,
+    "category": "download",
+    "fr": "Télécharge un fichier exécutable ou un autre script",
+    "en": "Downloads a program or another script"
+   },
+   {
+    "pattern": "(?is)\\b(?:powershell|pwsh)\\b.{0,180}(?:-enc(?:odedcommand)?\\s+[a-z0-9+/=]{20,}|(?:-windowstyle\\s+hidden|-w\\s+hidden)[^\\r\\n]{0,180}(?:invoke-webrequest|\\biwr\\b|downloadstring|downloadfile|iex|invoke-expression|certutil|bitsadmin|curl|wget|reg\\s+add|schtasks|start\\s+/b))",
+    "min": 0,
+    "points": 5,
+    "category": "obfuscation",
+    "fr": "Lance PowerShell avec une commande encodée ou une fenêtre masquée",
+    "en": "Runs PowerShell with an encoded command or a hidden window"
+   },
+   {
+    "pattern": "(?is)\\b(?:schtasks\\s+/create|reg\\s+add.{0,160}\\\\run(?:once)?|copy.{0,100}\\\\startup)",
+    "min": 0,
+    "points": 3,
+    "category": "persistence",
+    "fr": "Combine une méthode de lancement automatique au démarrage",
+    "en": "Sets up a way to launch itself at startup"
+   },
+   {
+    "pattern": "(?is)\\b(?:arp|ipconfig|systeminfo|whoami|hostname|net\\s+user)\\b.{0,500}(?:curl|wget|bitsadmin|certutil)",
+    "min": 0,
+    "points": 4,
+    "category": "exfiltration",
+    "fr": "Collecte des informations système puis utilise un outil réseau",
+    "en": "Collects system details, then uses a network tool"
+   },
+   {
+    "pattern": "(?im)\\b(?:del|erase|rmdir|rd)\\b[^\\r\\n]{0,160}(?:/s|/q)[^\\r\\n]{0,160}(?:(?:%userprofile%|%appdata%|%systemdrive%)(?:\\\\(?:documents|desktop|pictures|videos|music|downloads))?(?:\\\\\\*(?:\\.\\*)?)?\\\\?(?:[\"\\x27\\s&|)]|$)|\\\\users\\\\(?:[^\\\\\\r\\n\"\\x27]{1,40})?\\\\?(?:\\*(?:\\.\\*)?)?(?:[\"\\x27\\s&|)]|$))",
+    "min": 0,
+    "points": 5,
+    "category": "destructive",
+    "fr": "Supprime en masse des dossiers utilisateur ou temporaires",
+    "en": "Mass-deletes user or temporary folders"
+   },
+   {
+    "pattern": "(?is)\\b(?:certutil\\s+-decode|findstr.{0,80}\\^|set\\s+\\w+=.{0,80}\\^).{0,180}(?:powershell|cmd|wscript|cscript)",
+    "min": 0,
+    "points": 4,
+    "category": "obfuscation",
+    "fr": "Combine du décodage ou de l'obfuscation avec le lancement d'un interpréteur",
+    "en": "Combines decoding or obfuscation with launching an interpreter"
+   }
+  ],
+  "vbs": [
+   {
+    "pattern": "(?i)\\bdo\\b(?:\\s+(?:while|until)\\b[^\\r\\n]*)?[\\s\\S]{0,400}?(?:msgbox|\\.popup\\s*\\()[\\s\\S]{0,400}?\\bloop\\b",
+    "min": 0,
+    "points": 8,
+    "category": "popup",
+    "fr": "Boucle de pop-up : les fenêtres réapparaissent sans fin (MsgBox / Popup)",
+    "en": "Pop-up loop: the windows come back forever (MsgBox / Popup)"
+   },
+   {
+    "pattern": "(?i)\\bwhile\\s+(?:true|1)\\b[\\s\\S]{0,400}?(?:msgbox|\\.popup\\s*\\()[\\s\\S]{0,400}?\\bwend\\b",
+    "min": 0,
+    "points": 8,
+    "category": "popup",
+    "fr": "Boucle de pop-up : les fenêtres réapparaissent sans fin (MsgBox / Popup)",
+    "en": "Pop-up loop: the windows come back forever (MsgBox / Popup)"
+   },
+   {
+    "pattern": "(?i)\\bdo\\b[\\s\\S]{0,400}?\\.run\\b[\\s\\S]{0,400}?\\bloop\\b",
+    "min": 0,
+    "points": 6,
+    "category": "spawn",
+    "fr": "Lance des programmes en boucle (WScript.Shell.Run)",
+    "en": "Launches programs in a loop (WScript.Shell.Run)"
+   },
+   {
+    "pattern": "(?i)\\bmsgbox\\b",
+    "min": 5,
+    "points": 3,
+    "category": "popup",
+    "fr": "Nombreux pop-up MsgBox dans le même script",
+    "en": "Many MsgBox pop-ups in one script"
+   },
+   {
+    "pattern": "(?i)\\.sendkeys\\b",
+    "min": 0,
+    "points": 2,
+    "category": "annoy",
+    "fr": "Simule des frappes clavier (SendKeys)",
+    "en": "Fakes keyboard input (SendKeys)"
+   },
+   {
+    "pattern": "(?i)\\b(?:wscript\\.shell|shell\\.application)\\b[\\s\\S]{0,200}?\\b(?:mshta|regsvr32|certutil|bitsadmin|rundll32)(?:\\.exe)?\\b[^\\r\\n]{0,160}(?:https?://|javascript:|vbscript:)",
+    "min": 0,
+    "points": 5,
+    "category": "download",
+    "fr": "Un script VBS lance un programme signé de Windows sur une adresse Internet",
+    "en": "A VBS script launches a signed Windows binary on an Internet address"
+   }
+  ],
+  "ps": [
+   {
+    "pattern": "(?i)\\bwhile\\s*\\(\\s*(?:\\$true|1)\\s*\\)[\\s\\S]{0,400}?(?:messagebox|start-process|msg\\s+\\*)",
+    "min": 0,
+    "points": 8,
+    "category": "popup",
+    "fr": "Boucle infinie de pop-up ou de programmes (PowerShell)",
+    "en": "Endless loop of pop-ups or programs (PowerShell)"
+   },
+   {
+    "pattern": "(?i)\\bfor\\s*\\(\\s*;\\s*;\\s*\\)[\\s\\S]{0,400}?(?:messagebox|start-process|msg\\s+\\*)",
+    "min": 0,
+    "points": 8,
+    "category": "popup",
+    "fr": "Boucle infinie de pop-up ou de programmes (PowerShell)",
+    "en": "Endless loop of pop-ups or programs (PowerShell)"
+   },
+   {
+    "pattern": "(?i)messagebox\\]::show",
+    "min": 5,
+    "points": 3,
+    "category": "popup",
+    "fr": "Nombreux pop-up MessageBox",
+    "en": "Many MessageBox pop-ups"
+   },
+   {
+    "pattern": "(?i)\\bsendkeys\\b",
+    "min": 0,
+    "points": 2,
+    "category": "annoy",
+    "fr": "Simule des frappes clavier (SendKeys)",
+    "en": "Fakes keyboard input (SendKeys)"
+   },
+   {
+    "pattern": "(?i)-w(?:indowstyle)?\\s+hidden",
+    "min": 0,
+    "points": 2,
+    "category": "persistence",
+    "fr": "Fenêtre PowerShell cachée",
+    "en": "Hidden PowerShell window"
+   },
+   {
+    "pattern": "(?i)\\b(?:get|set)-clipboard\\b[^\\r\\n]{0,120}\\b(?:bc1[a-z0-9]{25,}|0x[a-f0-9]{40}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\\b",
+    "min": 0,
+    "points": 5,
+    "category": "exfiltration",
+    "fr": "Remplace le contenu du presse-papiers par une adresse de portefeuille crypto (détournement de paiement)",
+    "en": "Swaps clipboard content for a crypto wallet address (payment hijack)"
+   },
+   {
+    "pattern": "(?i)\\b(?:commandlineeventconsumer|activescripteventconsumer|__filtertoconsumerbinding)\\b",
+    "min": 0,
+    "points": 5,
+    "category": "persistence",
+    "fr": "Installe une persistance par abonnement aux événements WMI",
+    "en": "Sets up persistence through a WMI event subscription"
+   },
+   {
+    "pattern": "(?i)frombase64string[\\s\\S]{0,240}?(?:-bxor|\\[char\\]|invoke-expression|\\biex\\b)",
+    "min": 0,
+    "points": 5,
+    "category": "obfuscation",
+    "fr": "Décode du base64 puis le déchiffre (XOR) ou l'exécute directement",
+    "en": "Decodes base64 then decrypts (XOR) or executes it directly"
+   },
+   {
+    "pattern": "(?i)\\b(?:amsiutils|amsiinitfailed|amsiscanbuffer)\\b",
+    "min": 0,
+    "points": 5,
+    "category": "defense",
+    "fr": "Tente de contourner l'AMSI (analyse des scripts par Windows)",
+    "en": "Tries to bypass AMSI (Windows script scanning)"
+   },
+   {
+    "pattern": "(?i)\\b(?:add|set)-mppreference\\b[^\\r\\n]{0,120}-(?:exclusionprocess|exclusionextension|exclusionipaddress|disableioavprotection|disablebehaviormonitoring|disableblockatfirstseen|disablescriptscanning)",
+    "min": 0,
+    "points": 6,
+    "category": "defense",
+    "fr": "Ajoute des exclusions ou désactive des protections de Microsoft Defender",
+    "en": "Adds exclusions or disables Microsoft Defender protections"
+   },
+   {
+    "pattern": "(?i)(?:login data|local state|network\\\\cookies)[\\s\\S]{0,400}?(?:invoke-webrequest|invoke-restmethod|uploadfile|uploaddata|\\bwebclient\\b)",
+    "min": 0,
+    "points": 6,
+    "category": "exfiltration",
+    "fr": "Lit les identifiants enregistrés du navigateur puis les envoie sur Internet",
+    "en": "Reads saved browser credentials then sends them over the Internet"
+   }
+  ],
+  "web": [
+   {
+    "pattern": "(?i)\\bwhile\\s*\\(\\s*(?:true|1|!0)\\s*\\)\\s*\\{?[\\s\\S]{0,150}?\\b(?:alert|prompt|confirm|window\\.open)\\s*\\(",
+    "min": 0,
+    "points": 8,
+    "category": "webpopup",
+    "fr": "Boucle infinie de pop-up (alert / window.open) : la page devient inutilisable",
+    "en": "Endless pop-up loop (alert / window.open): the page becomes unusable"
+   },
+   {
+    "pattern": "(?i)\\bsetinterval\\s*\\([\\s\\S]{0,200}?\\b(?:alert|prompt|confirm|window\\.open)\\s*\\(",
+    "min": 0,
+    "points": 6,
+    "category": "webpopup",
+    "fr": "Pop-up qui réapparaissent à intervalle régulier",
+    "en": "Pop-ups that keep returning on a timer"
+   },
+   {
+    "pattern": "(?i)\\bfor\\s*\\([^)]{0,60}\\)\\s*\\{?[\\s\\S]{0,100}?\\bwindow\\.open\\s*\\(",
+    "min": 0,
+    "points": 5,
+    "category": "webpopup",
+    "fr": "Ouvre des fenêtres en boucle (window.open)",
+    "en": "Opens windows in a loop (window.open)"
+   },
+   {
+    "pattern": "(?i)\\bwindow\\.open\\s*\\(",
+    "min": 5,
+    "points": 3,
+    "category": "webpopup",
+    "fr": "Nombreuses ouvertures de fenêtres (window.open)",
+    "en": "Opens many windows (window.open)"
+   },
+   {
+    "pattern": "(?i)\\b(?:alert|prompt|confirm)\\s*\\(",
+    "min": 8,
+    "points": 3,
+    "category": "webpopup",
+    "fr": "Nombreux pop-up JavaScript (alert / confirm / prompt)",
+    "en": "Many JavaScript pop-ups (alert / confirm / prompt)"
+   },
+   {
+    "pattern": "(?i)\\bonbeforeunload\\b[\\s\\S]{0,120}?(?:alert|confirm|window\\.open|return\\s+[\\x22\\x27])",
+    "min": 0,
+    "points": 3,
+    "category": "webpopup",
+    "fr": "Tente de t'empêcher de fermer l'onglet",
+    "en": "Tries to stop you closing the tab"
+   },
+   {
+    "pattern": "(?i)\\bonunload\\b[\\s\\S]{0,120}?window\\.open",
+    "min": 0,
+    "points": 4,
+    "category": "webpopup",
+    "fr": "Ouvre des pop-up quand tu quittes la page",
+    "en": "Opens pop-ups when you leave the page"
+   },
+   {
+    "pattern": "(?i)history\\.pushstate[\\s\\S]{0,300}?popstate|popstate[\\s\\S]{0,300}?history\\.(?:pushstate|go|forward)",
+    "min": 0,
+    "points": 3,
+    "category": "webpopup",
+    "fr": "Piège du bouton Retour (impossible de quitter la page)",
+    "en": "Back-button trap (you can't leave the page)"
+   },
+   {
+    "pattern": "(?i)requestfullscreen\\s*\\(",
+    "min": 0,
+    "points": 2,
+    "category": "webpopup",
+    "fr": "Passe en plein écran (technique des faux écrans d'alerte)",
+    "en": "Goes full screen (how fake alert screens work)"
+   },
+   {
+    "pattern": "(?i)notification\\.requestpermission\\s*\\(",
+    "min": 0,
+    "points": 1,
+    "category": "webpopup",
+    "fr": "Demande l'autorisation d'envoyer des notifications",
+    "en": "Asks permission to send notifications"
+   },
+   {
+    "pattern": "(?i)(?:your|votre)\\s+(?:computer|pc|ordinateur|windows)[^<]{0,60}(?:infected|virus|compromised|infect[ée]|bloqu[ée]|blocked)",
+    "min": 0,
+    "points": 4,
+    "category": "scam",
+    "fr": "Faux message « votre ordinateur est infecté » (arnaque au faux support technique)",
+    "en": "Fake “your computer is infected” message (tech support scam)"
+   },
+   {
+    "pattern": "(?i)call\\s+(?:microsoft|apple|windows|tech)[^<]{0,30}support|appelez\\s+(?:le\\s+)?(?:support|microsoft|windows)",
+    "min": 0,
+    "points": 4,
+    "category": "scam",
+    "fr": "Demande d'appeler un faux support technique",
+    "en": "Asks you to call a fake tech support line"
+   },
+   {
+    "pattern": "(?i)<a[^>]+\\bdownload\\b[^>]+\\.(?:exe|bat|msi|scr|jar|cmd)\\b",
+    "min": 0,
+    "points": 3,
+    "category": "webdl",
+    "fr": "Lien qui télécharge un exécutable",
+    "en": "Link that downloads a program"
+   },
+   {
+    "pattern": "(?i)location(?:\\.href)?\\s*=\\s*[\\x22\\x27][^\\x22\\x27]+\\.(?:exe|bat|msi|scr|cmd)[\\x22\\x27]",
+    "min": 0,
+    "points": 4,
+    "category": "webdl",
+    "fr": "Redirige automatiquement vers le téléchargement d'un exécutable",
+    "en": "Redirects you to a program download on its own"
+   }
+  ]
+ },
+ "patterns": [
+  {
+   "pattern": "X5O!P%@AP\\[4\\\\PZX54\\(P\\^\\)7CC\\)7\\}\\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\\$H\\+H\\*",
+   "name": "EICAR-Test-File"
+  },
+  {
+   "pattern": "(?i)powershell(\\.exe)?\\s+-(enc|encodedcommand)\\s+[A-Za-z0-9+/=]{40,}",
+   "name": "Suspicious.PowerShell.Encoded"
+  },
+  {
+   "pattern": "(?i)mimikatz",
+   "name": "HackTool.Mimikatz"
+  },
+  {
+   "pattern": "(?i)invoke-mimikatz",
+   "name": "HackTool.Mimikatz"
+  },
+  {
+   "pattern": "(?i)vssadmin(\\.exe)?\\s+delete\\s+shadows",
+   "name": "Suspicious.Ransom.ShadowDelete"
+  },
+  {
+   "pattern": "(?i)bcdedit.{0,30}recoveryenabled\\s+no",
+   "name": "Suspicious.Ransom.DisableRecovery"
+  },
+  {
+   "pattern": "(?is)(curl|certutil|bitsadmin|wget).{0,180}(powershell|cmd|wscript|cscript).{0,120}(\\-enc|\\-e |\\/c |downloadstring|invoke-expression|iex)",
+   "name": "Suspicious.Script.DownloadAndExecute"
+  },
+  {
+   "pattern": "(?is)powershell(?:\\.exe)?.{0,100}(downloadstring|invoke-webrequest|start-bitstransfer).{0,160}(iex|invoke-expression|start-process)",
+   "name": "Suspicious.PowerShell.DownloadExecute"
+  },
+  {
+   "pattern": "(?is)(wevtutil\\s+cl|clear-eventlog).{0,100}(security|system|application)",
+   "name": "Suspicious.Script.ClearLogs"
+  },
+  {
+   "pattern": "(?is)(reg\\s+add|reg.exe\\s+add).{0,180}\\\\(run|runonce)(?:\\\\|\\s)",
+   "name": "Suspicious.Script.Persistence"
+  },
+  {
+   "pattern": "(?is)(net\\s+user.{0,100}\\/add|net1?\\s+localgroup\\s+administrators.{0,100}\\/add)",
+   "name": "Suspicious.Script.CreateAdmin"
+  },
+  {
+   "pattern": "(?is)(set-mppreference.{0,100}disablerealtimemonitoring\\s+\\$true|add-mppreference.{0,100}exclusionpath)",
+   "name": "Suspicious.Script.DisableDefender"
+  },
+  {
+   "pattern": "(?i)\\b(del|erase|rd|rmdir)\\b[ \\t]*(?:\\^\\r?\\n)?(?:[^\\r\\n]|\\^\\r?\\n){0,80}(\\/s[^\\r\\n]{0,20}\\/q|\\/q[^\\r\\n]{0,20}\\/s)(?:[^\\r\\n]|\\^\\r?\\n){0,100}(c:\\\\users\\b|c:\\\\windows\\\\system32|%systemdrive%|%(?:userprofile|homedrive|homepath|appdata|localappdata|public|programfiles|programdata|windir|systemroot|allusersprofile)%[^\\r\\n]{0,60}\\*\\.\\*|[^\\\\\\r\\n]\\*\\.\\*|[^%\\r\\n]\\\\\\*\\.\\*)",
+   "name": "Suspicious.Script.MassDelete"
+  },
+  {
+   "pattern": "(?is)(webbrowser|login data|local state).{0,160}(sqlite|copyfile|shutil)",
+   "name": "Suspicious.Stealer.BrowserData"
+  },
+  {
+   "pattern": "(?is)local storage.{0,40}leveldb.{0,600}(token|discord)|(token|discord).{0,600}local storage.{0,40}leveldb",
+   "name": "Suspicious.Stealer.TokenOrWebhook"
+  },
+  {
+   "pattern": "(?is)(cryptolocker|ransom note|your files have been encrypted)",
+   "name": "Suspicious.Ransomware.Note"
+  },
+  {
+   "pattern": "(?is)\\b(disable|stop)-?(?:antivirus|defender|security\\b).{0,100}(true|1|stop|disable)",
+   "name": "Suspicious.Defense.Evasion"
+  },
+  {
+   "pattern": "(?is)(?:\\\\startup\\b|currentversion\\\\run).{0,160}(copy|write|create|reg add)",
+   "name": "Suspicious.Script.Persistence"
+  },
+  {
+   "pattern": "(?is)(keylogger|pynput|GetAsyncKeyState).{0,160}(write|log|send|upload)",
+   "name": "Suspicious.Spyware.Keylogging"
+  },
+  {
+   "pattern": "(?i)%0\\s*\\|\\s*%0",
+   "name": "Suspicious.Batch.ForkBomb"
+  },
+  {
+   "pattern": "(?i)\\bstart\\b[^\\r\\n]{0,40}(%0\\b|%~f0|%~dp0[^\\r\\n]{0,40}%~nx0|%~dpnx0|%~nx0)",
+   "name": "Suspicious.Batch.SelfSpawn"
+  },
+  {
+   "pattern": "(?ims)^\\s*:(\\w+)[^\\r\\n]*[\\r\\n].{0,600}?\\b(?:start\\b|call\\b(?![ \\t]*:))[^\\r\\n]{0,120}[\\r\\n].{0,600}?goto\\s+:?\\1\\b",
+   "name": "Suspicious.Batch.WindowLoop"
+  },
+  {
+   "pattern": "(?is)\\bfor\\s+/l\\s+[^\\r\\n]{0,60}\\bdo\\s+\\(?\\s*start\\b",
+   "name": "Suspicious.Batch.MassSpawn"
+  }
+ ],
+ "peDangerous": [
+  "(?i)shutdown(?:\\.exe)?\\s+[/-](?:s|r|p)\\b",
+  "(?i)vssadmin.{0,80}delete\\s+shadows",
+  "(?i)bcdedit.{0,80}recoveryenabled\\s+no",
+  "(?i)netsh\\s+advfirewall.{0,100}state\\s+off",
+  "(?i)set-mppreference.{0,100}disablerealtimemonitoring\\s+\\$true",
+  "(?i)wevtutil\\s+cl\\s+(?:security|system|application)"
+ ],
+ "peExecution": "(?i)(?:createprocessa?|shellexecutea?|winexec|system|_wsystem)",
+ "extensions": {
+  "exec": [
+   "bat",
+   "cmd",
+   "com",
+   "exe",
+   "hta",
+   "jar",
+   "js",
+   "jse",
+   "lnk",
+   "msi",
+   "pif",
+   "ps1",
+   "scr",
+   "vbe",
+   "vbs",
+   "wsf",
+   "wsh"
+  ],
+  "document": [
+   "doc",
+   "docx",
+   "gif",
+   "jpeg",
+   "jpg",
+   "mp3",
+   "mp4",
+   "pdf",
+   "png",
+   "ppt",
+   "pptx",
+   "rar",
+   "txt",
+   "xls",
+   "xlsx",
+   "zip"
+  ],
+  "pattern": [
+   "bas",
+   "bash",
+   "bat",
+   "cmd",
+   "com",
+   "dll",
+   "docm",
+   "drv",
+   "exe",
+   "hta",
+   "htm",
+   "html",
+   "jar",
+   "js",
+   "jse",
+   "lnk",
+   "msi",
+   "ocx",
+   "php",
+   "pif",
+   "pptm",
+   "ps1",
+   "psd1",
+   "psm1",
+   "py",
+   "pyw",
+   "reg",
+   "scr",
+   "sh",
+   "sys",
+   "txt",
+   "vba",
+   "vbe",
+   "vbs",
+   "wsf",
+   "wsh",
+   "xlsm"
+  ],
+  "hash": [
+   "7z",
+   "bat",
+   "cmd",
+   "com",
+   "dll",
+   "docm",
+   "exe",
+   "hta",
+   "iso",
+   "jar",
+   "js",
+   "jse",
+   "lnk",
+   "msi",
+   "pdf",
+   "pif",
+   "pptm",
+   "ps1",
+   "rar",
+   "scr",
+   "sys",
+   "vbe",
+   "vbs",
+   "wsf",
+   "wsh",
+   "xlsm",
+   "zip"
+  ],
+  "script": [
+   "bash",
+   "bat",
+   "cmd",
+   "hta",
+   "htm",
+   "html",
+   "js",
+   "jse",
+   "php",
+   "ps1",
+   "psm1",
+   "py",
+   "pyw",
+   "sh",
+   "vbe",
+   "vbs",
+   "wsf",
+   "wsh"
+  ],
+  "pe": [
+   "com",
+   "dll",
+   "drv",
+   "exe",
+   "ocx",
+   "scr",
+   "sys"
+  ]
+ },
+ "techniques": [
+  {
+   "name": "Suspicious.PowerShell.ReflectiveLoad",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)reflection\\.assembly\\]?\\s*::\\s*(?:load|unsafeloadfrom)\\s*\\(",
+    "(?i)frombase64string|downloaddata|downloadstring|\\birm\\b|\\biwr\\b|invoke-restmethod|invoke-webrequest"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Charge en mémoire un programme reçu ou caché, sans l’écrire sur le disque",
+   "en": "Loads a downloaded or hidden program straight into memory"
+  },
+  {
+   "name": "Suspicious.Script.ShellcodeRunner",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bvirtualalloc(?:ex)?\\b",
+    "(?i)\\b(?:createthread|createremotethread|getdelegateforfunctionpointer|queueuserapc)\\b",
+    "(?i)dllimport|add-type|getprocaddress|declare\\s+(?:ptrsafe\\s+)?function"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Réserve de la mémoire et y exécute du code brut (injection)",
+   "en": "Reserves memory and runs raw code in it (injection)"
+  },
+  {
+   "name": "Suspicious.Ransom.Encryptor",
+   "ext": [
+    "ps1",
+    "psm1"
+   ],
+   "all": [
+    "(?i)\\b(?:aes|rijndael\\w*|tripledes|rc2)\\b",
+    "(?i)createencryptor|\\.encrypt\\s*\\(",
+    "(?i)(?:get-childitem|\\bgci\\b|\\bdir\\b|\\bls\\b)[^\\r\\n]*\\s-r(?:ecurse)?\\b|enumeratefiles",
+    "(?i)remove-item|rename-item|\\.delete\\(|\\.(?:locked|encrypted|crypt|enc)\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Chiffre des dossiers entiers puis retire les originaux (rançongiciel)",
+   "en": "Encrypts whole folders, then removes the originals (ransomware)"
+  },
+  {
+   "name": "Suspicious.Ransom.Encryptor",
+   "ext": [
+    "py",
+    "pyw"
+   ],
+   "all": [
+    "(?i)\\bfernet\\b|\\baes\\b|chacha20|\\.encrypt\\s*\\(",
+    "os\\.walk\\s*\\(|glob\\([^)]*recursive\\s*=\\s*True|\\.rglob\\s*\\(",
+    "os\\.remove|os\\.unlink|os\\.rename|os\\.replace|\\.locked|\\.encrypted|\\.unlink\\("
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Chiffre des dossiers entiers puis retire les originaux (rançongiciel)",
+   "en": "Encrypts whole folders, then removes the originals (ransomware)"
+  },
+  {
+   "name": "Suspicious.Ransom.MassRename",
+   "ext": [
+    "bat",
+    "cmd"
+   ],
+   "all": [
+    "(?i)\\bfor\\s+/r\\b[^\\r\\n]*\\b(?:ren|rename)\\b[^\\r\\n]*\\.(?:locked|encrypted|crypt|enc)\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Renomme en masse vos documents (rançongiciel)",
+   "en": "Renames your documents in bulk (ransomware)"
+  },
+  {
+   "name": "Suspicious.Bypass.UAC",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh",
+    "reg"
+   ],
+   "all": [
+    "(?i)software\\\\\\\\?classes\\\\\\\\?(?:ms-settings|mscfile|ms-windows-store|folder|exefile)\\\\\\\\?shell\\\\\\\\?open\\\\\\\\?command"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Détourne un programme Windows pour obtenir les droits d’administrateur sans demande",
+   "en": "Hijacks a Windows program to get administrator rights without asking"
+  },
+  {
+   "name": "Suspicious.Stealer.WifiPasswords",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)netsh\\s+wlan\\s+(?:show|export)\\s+profile[^\\r\\n]*key\\s*=\\s*clear"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Affiche en clair les mots de passe Wi-Fi enregistrés",
+   "en": "Reveals saved Wi-Fi passwords in plain text"
+  },
+  {
+   "name": "Suspicious.Stealer.WifiExfil",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)netsh\\s+wlan\\s+(?:show|export)\\s+profile[^\\r\\n]*key\\s*=\\s*clear",
+    "(?i)invoke-restmethod|invoke-webrequest|uploadfile|uploadstring|\\bcurl(?:\\.exe)?\\b|send-mailmessage|webhook"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Envoie vos mots de passe Wi-Fi sur Internet",
+   "en": "Sends your Wi-Fi passwords over the Internet"
+  },
+  {
+   "name": "Suspicious.Persistence.HiddenTask",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)new-scheduledtaskaction|register-scheduledtask|\\bschtasks(?:\\.exe)?\\s+/create",
+    "(?i)-w(?:indowstyle)?\\s+(?:hidden|1)\\b|-e(?:nc\\w*|c)?\\s+[A-Za-z0-9+/=]{20,}|\\bmshta\\b",
+    "(?i)\\biex\\b|invoke-expression|\\birm\\b|downloadstring|https?://|-e(?:nc\\w*|c)?\\s+[A-Za-z0-9+/=]{20,}"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Programme une tâche cachée qui télécharge et exécute du code",
+   "en": "Schedules a hidden task that downloads and runs code"
+  },
+  {
+   "name": "Suspicious.Stealer.WindowsPasswords",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\breg(?:\\.exe)?\\s+(?:save|export)\\s+[\\x22']?(?:hklm|hkey_local_machine)\\\\(?:sam|security)\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Copie la base des mots de passe de Windows",
+   "en": "Copies the Windows password database"
+  },
+  {
+   "name": "Suspicious.Stealer.LsassDump",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bprocdump(?:64)?(?:\\.exe)?\\b[^\\r\\n]*\\blsass\\b|\\blsass\\b[^\\r\\n]*minidumpwritedump|minidumpwritedump[\\s\\S]{0,200}\\blsass\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Vide la mémoire de Windows qui contient vos mots de passe",
+   "en": "Dumps the Windows memory that holds your passwords"
+  },
+  {
+   "name": "Suspicious.Downloader.RunsWhatItFetches",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)(?:invoke-webrequest|\\biwr\\b|\\bcurl(?:\\.exe)?\\b|\\bwget\\b|start-bitstransfer|downloadfile|-urlcache)[^\\r\\n]{0,400}(?:https?|ftp)://[^\\r\\n]{0,400}\\.(?:exe|dll|scr|com|msi|bat|cmd|ps1|vbs|hta|js)\\b",
+    "(?im)\\bstart-process\\b|\\bsaps\\b|invoke-item|(?:^|[;&|])\\s*(?:&|call\\s|start\\s)\\s*[^\\r\\n]*\\.(?:exe|scr|com|msi|bat|cmd|ps1|vbs|hta)|\\brundll32\\b|\\.run\\b|shellexecute"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Télécharge un programme puis le lance",
+   "en": "Downloads a program, then runs it"
+  },
+  {
+   "name": "Suspicious.Downloader.Hidden",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)(?:invoke-webrequest|\\biwr\\b|\\bcurl(?:\\.exe)?\\b|\\bwget\\b|start-bitstransfer|downloadfile|-urlcache)[^\\r\\n]{0,400}(?:https?|ftp)://[^\\r\\n]{0,400}\\.(?:exe|dll|scr|com|msi|bat|cmd|ps1|vbs|hta|js)\\b",
+    "(?i)-w(?:indowstyle)?\\s+hidden|start\\s+(?:\\x22\\x22\\s+)?/b\\b|--headless",
+    "(?i)start-process|\\bstart\\b|invoke-item|\\.run\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Télécharge un programme et le lance en cachette",
+   "en": "Downloads a program and runs it out of sight"
+  },
+  {
+   "name": "Suspicious.PowerShell.ObfuscatedCall",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)(?:&|\\.)\\s*\\(\\s*[\\x22']\\{\\d+\\}\\{\\d+\\}[^\\x22']*[\\x22']\\s*-f\\s|(?:&|\\.)\\s*\\(\\s*(?:[\\x22'][a-z-]{0,6}[\\x22']\\s*\\+\\s*){2,}|\\$\\w+\\s*=\\s*\\(\\s*(?:'[a-z-]{1,6}'\\s*\\+\\s*){2,}[\\s\\S]{0,200}&\\s*\\$"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Écrit ses commandes en morceaux pour qu’on ne les lise pas",
+   "en": "Spells its commands in pieces so they cannot be read"
+  },
+  {
+   "name": "Suspicious.Defense.HostsHijack",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)drivers\\\\\\\\?etc\\\\\\\\?hosts",
+    "(?i)add-content|set-content|out-file|>>|writealltext|appendalltext",
+    "(?i)(?:\\d{1,3}\\.){3}\\d{1,3}[\\s`\\x22']+(?:[\\w-]+\\.)*(?:microsoft|windowsupdate|windows|kaspersky|avast|avg|norton|mcafee|malwarebytes|eset|bitdefender|virustotal)\\.com"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Coupe l’accès aux mises à jour et aux sites de sécurité",
+   "en": "Cuts off updates and security sites"
+  },
+  {
+   "name": "Suspicious.Spyware.ScreenCapture",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)copyfromscreen",
+    "(?i)uploadfile|uploaddata|invoke-restmethod|invoke-webrequest[^\\r\\n]*-infile|webhook|send-mailmessage|smtpclient"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Photographie l’écran et envoie les images",
+   "en": "Takes pictures of your screen and sends them away"
+  },
+  {
+   "name": "Suspicious.Phishing.FakeSignIn",
+   "ext": [
+    "ps1",
+    "psm1"
+   ],
+   "all": [
+    "(?i)promptforcredential\\s*\\([^)\\r\\n]*(?:windows|security|sign|session|password|connexion|s[ée]curit[ée])",
+    "(?i)getnetworkcredential\\(\\)\\.password|\\.password\\b",
+    "(?i)invoke-restmethod|invoke-webrequest|uploadstring|webhook"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Affiche une fausse demande de mot de passe Windows et l’envoie",
+   "en": "Shows a fake Windows password box and sends what you type"
+  },
+  {
+   "name": "Suspicious.Backdoor.AccessibilityHijack",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh",
+    "reg"
+   ],
+   "all": [
+    "(?i)image file execution options\\\\\\\\?(?:sethc|utilman|osk|magnify|narrator|displayswitch|atbroker)\\.exe[\\s\\S]{0,200}debugger"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Installe une porte dérobée sur l’écran de connexion",
+   "en": "Plants a backdoor on the sign-in screen"
+  },
+  {
+   "name": "Suspicious.Persistence.Winlogon",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh",
+    "reg"
+   ],
+   "all": [
+    "(?i)currentversion\\\\\\\\?winlogon",
+    "(?i)set-itemproperty|new-itemproperty|\\breg\\s+add\\b|regwrite|windows registry editor",
+    "(?i)\\b(?:userinit|shell)\\b[\\s\\S]{0,160}(?:\\\\users\\\\\\\\?|appdata|\\\\temp\\\\|programdata|,\\s*[a-z]:\\\\)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Se greffe sur l’ouverture de session de Windows",
+   "en": "Hooks itself into the Windows sign-in"
+  },
+  {
+   "name": "Suspicious.Worm.RemovableDrive",
+   "ext": [
+    "bat",
+    "cmd",
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta",
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)autorun\\.inf",
+    "(?i)%0|%~f0|%~dpnx0|scriptfullname"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Se copie sur les clés USB pour se propager (ver)",
+   "en": "Copies itself to USB drives to spread (worm)"
+  },
+  {
+   "name": "Suspicious.Worm.RemovableDrive",
+   "ext": [
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta",
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)copyfile[^\\r\\n]*scriptfullname|scriptfullname[\\s\\S]{0,120}copyfile",
+    "(?i)\\.drives\\b|driveletter|drivetype"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Se copie sur les clés USB pour se propager (ver)",
+   "en": "Copies itself to USB drives to spread (worm)"
+  },
+  {
+   "name": "Suspicious.Destructive.BreaksPrograms",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bassoc\\s+\\.(?:exe|lnk|bat|com)\\s*=|\\bftype\\s+(?:exefile|lnkfile|batfile)\\s*="
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Empêche les programmes de s’ouvrir",
+   "en": "Stops programs from opening"
+  },
+  {
+   "name": "Suspicious.Destructive.BootFiles",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bbcdedit(?:\\.exe)?\\b[^\\r\\n]*(?:/delete\\b[^\\r\\n]*\\{(?:current|default|bootmgr)\\}|/deletevalue\\b[^\\r\\n]*\\{(?:current|default|bootmgr)\\}[ \\t]+(?:path|device|osdevice|systemroot)\\b)|\\b(?:del|erase)\\b[^\\r\\n]*(?:boot\\.ini|\\bntldr\\b|\\bbootmgr\\b|\\\\boot\\\\bcd\\b)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Supprime ce qui permet à Windows de démarrer",
+   "en": "Deletes what Windows needs to start"
+  },
+  {
+   "name": "Suspicious.Destructive.DiskWipe",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bdiskpart\\b",
+    "(?im)\\becho\\s+clean(?:\\s+all)?\\s*>|^\\s*clean(?:\\s+all)?\\s*$"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Efface un disque entier",
+   "en": "Wipes a whole disk"
+  },
+  {
+   "name": "Suspicious.Destructive.FreeSpaceWipe",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bfsutil(?:\\.exe)?\\s+usn\\s+deletejournal|\\bcipher(?:\\.exe)?\\s+/w\\s*:\\s*[a-z]:"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Efface les traces pour empêcher de récupérer des fichiers",
+   "en": "Wipes traces so that files cannot be recovered"
+  },
+  {
+   "name": "Suspicious.Defense.KillsAntivirus",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\btaskkill(?:\\.exe)?\\b[^\\r\\n]*/im\\s+[\\x22']?(?:msmpeng|mssense|avp|avpui|avastsvc|avastui|avgsvc|avgui|egui|ekrn|mbam\\w*|nortonsecurity|mcshield|bdagent|vsserv|sophos\\w*|savservice)\\.exe|\\b(?:net|sc)(?:\\.exe)?\\s+(?:stop|delete)\\s+(?:windefend|mpssvc|wscsvc|securityhealthservice|sense)\\b|\\bsc(?:\\.exe)?\\s+config\\s+(?:windefend|mpssvc|wscsvc)\\s+start=\\s*disabled"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Arrête ou désactive l’antivirus",
+   "en": "Stops or disables the antivirus"
+  },
+  {
+   "name": "Suspicious.Dropper.CertutilDecode",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bcertutil(?:\\.exe)?\\b[^\\r\\n]*-decode(?:hex)?\\b[^\\r\\n]*\\.(?:exe|dll|scr|bat|ps1|vbs)\\b",
+    "(?im)(?:^|[&|])\\s*(?:start|call|rundll32)\\b|^\\s*[\\x22']?[%\\w:\\\\.-]+\\.(?:exe|scr)\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Reconstruit un programme à partir de texte puis le lance",
+   "en": "Rebuilds a program from text, then runs it"
+  },
+  {
+   "name": "Suspicious.LOLBin.RemoteInstall",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bmsiexec(?:\\.exe)?\\b[^\\r\\n]*[/-](?:i|package)\\s*[\\x22']?https?://"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Installe un programme directement depuis Internet",
+   "en": "Installs a program straight from the Internet"
+  },
+  {
+   "name": "Suspicious.LOLBin.WmicScript",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bwmic(?:\\.exe)?\\b[^\\r\\n]*/format\\s*:\\s*[\\x22']?(?:https?:|\\\\\\\\)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Exécute un script distant avec un outil de Windows (wmic)",
+   "en": "Runs a remote script through a Windows tool (wmic)"
+  },
+  {
+   "name": "Suspicious.LOLBin.Indirect",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\b(?:forfiles|pcalua)(?:\\.exe)?\\b[^\\r\\n]*(?:/c|-a)\\s[^\\r\\n]*\\b(?:powershell|pwsh|mshta|certutil|bitsadmin|curl|wscript|regsvr32)\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Passe par un outil de Windows détourné pour lancer du code",
+   "en": "Goes through a borrowed Windows tool to run code"
+  },
+  {
+   "name": "Suspicious.Network.RootCertificate",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bcertutil(?:\\.exe)?\\b[^\\r\\n]*-addstore\\b[^\\r\\n]*\\broot\\b|import-certificate[^\\r\\n]*\\\\root\\b"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Ajoute un certificat racine, qui permet d’espionner les connexions chiffrées",
+   "en": "Adds a root certificate, which allows reading encrypted traffic"
+  },
+  {
+   "name": "Suspicious.Network.Interception",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)internet settings[\\s\\S]{0,200}proxyserver",
+    "(?i)\\bcertutil(?:\\.exe)?\\b[^\\r\\n]*-addstore\\b[^\\r\\n]*\\broot\\b|import-certificate"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Détourne tout votre trafic Internet et l’écoute",
+   "en": "Reroutes your Internet traffic and listens to it"
+  },
+  {
+   "name": "Suspicious.Downloader.SaveAndRun",
+   "ext": [
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta",
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)xmlhttp|winhttp",
+    "(?i)adodb\\.stream",
+    "(?i)savetofile",
+    "(?i)\\.run\\b|shellexecute|\\.exec\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Télécharge un fichier, l’enregistre et l’exécute",
+   "en": "Downloads a file, saves it and runs it"
+  },
+  {
+   "name": "Suspicious.Script.CharCodeObfuscation",
+   "ext": [
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta"
+   ],
+   "all": [
+    "(?i)(?:chr[w$]?\\(\\s*\\d+\\s*\\)\\s*&\\s*){5,}",
+    "(?i)\\bexecute(?:global)?\\b|\\beval\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Reconstruit son code lettre par lettre avant de l’exécuter",
+   "en": "Rebuilds its code letter by letter before running it"
+  },
+  {
+   "name": "Suspicious.Script.CharCodeObfuscation",
+   "ext": [
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)(?:eval|new\\s+function|new\\s+activexobject)\\s*\\(\\s*string\\.fromcharcode"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Reconstruit son code lettre par lettre avant de l’exécuter",
+   "en": "Rebuilds its code letter by letter before running it"
+  },
+  {
+   "name": "Suspicious.Script.WmiLaunch",
+   "ext": [
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta",
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)winmgmts[\\s\\S]{0,120}win32_process",
+    "(?i)\\.create\\b",
+    "(?i)powershell|cmd(?:\\.exe)?\\s+/c|mshta|-enc|hidden"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Lance un programme par l’intermédiaire de WMI pour se cacher",
+   "en": "Starts a program through WMI to stay out of sight"
+  },
+  {
+   "name": "Suspicious.Defense.RegistryOff",
+   "ext": [
+    "reg"
+   ],
+   "all": [
+    "(?i)\\[hkey[^\\]]*windows defender[^\\]]*\\][\\s\\S]{0,300}[\\x22']disable(?:antispyware|antivirus|realtimemonitoring|behaviormonitoring)[\\x22']\\s*=\\s*dword:0*1"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Désactive Microsoft Defender par le registre",
+   "en": "Switches Microsoft Defender off through the registry"
+  },
+  {
+   "name": "Suspicious.Persistence.HiddenRunKey",
+   "ext": [
+    "reg"
+   ],
+   "all": [
+    "(?i)currentversion\\\\\\\\?run(?:once)?\\][\\s\\S]{0,400}(?:powershell|mshta|wscript|cscript|rundll32|regsvr32)[^\\r\\n]*(?:hidden|-enc|-f\\s|http|\\.vbs|\\.js|\\\\public\\\\|appdata|\\\\temp\\\\)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Ajoute au démarrage une commande cachée",
+   "en": "Adds a hidden command to startup"
+  },
+  {
+   "name": "Suspicious.Backdoor.ReverseShell",
+   "ext": [
+    "py",
+    "pyw"
+   ],
+   "all": [
+    "socket\\.socket",
+    "\\.connect\\s*\\(",
+    "os\\.dup2\\s*\\(\\s*[\\w.]+(?:\\(\\s*\\))?\\s*,\\s*(?:[012]\\b|sys\\.std)|\\(\\s*0\\s*,\\s*1\\s*,\\s*2\\s*\\)|(?:subprocess\\.\\w+|os\\.system|pty\\.spawn)\\s*\\(\\s*\\[?\\s*[\\x22'](?:/bin/(?:ba)?sh|cmd(?:\\.exe)?|powershell)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Donne le contrôle de l’ordinateur à un serveur distant",
+   "en": "Hands control of the computer to a remote server"
+  },
+  {
+   "name": "Suspicious.Backdoor.ReverseShell",
+   "ext": [
+    "sh",
+    "bash",
+    "php"
+   ],
+   "all": [
+    "(?:bash|sh)\\s+-i\\s*[<>&0-9]*\\s*/dev/(?:tcp|udp)/|\\bnc(?:at)?\\s+[^\\r\\n]*-e\\s+/bin/(?:ba)?sh|mkfifo[^\\r\\n]*\\|\\s*/bin/(?:ba)?sh"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Donne le contrôle de l’ordinateur à un serveur distant",
+   "en": "Hands control of the computer to a remote server"
+  },
+  {
+   "name": "Suspicious.Persistence.RemoteCron",
+   "ext": [
+    "sh",
+    "bash"
+   ],
+   "all": [
+    "\\bcrontab\\b",
+    "(?:curl|wget)[^\\r\\n|]*\\|\\s*(?:ba)?sh"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "S’installe pour télécharger et exécuter du code à intervalles réguliers",
+   "en": "Installs itself to download and run code on a schedule"
+  },
+  {
+   "name": "Suspicious.Defense.FirewallOff",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bnetsh(?:\\.exe)?\\s+firewall\\s+set\\s+opmode\\s+(?:mode\\s*=\\s*)?disable"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Désactive le pare-feu Windows",
+   "en": "Turns the Windows firewall off"
+  },
+  {
+   "name": "Suspicious.Downloader.RunsServerReply",
+   "ext": [
+    "vbs",
+    "vbe",
+    "wsf",
+    "wsh",
+    "hta",
+    "js",
+    "jse",
+    "wsf",
+    "hta"
+   ],
+   "all": [
+    "(?i)xmlhttp|winhttp",
+    "(?i)\\b(?:eval|execute|executeglobal)\\b\\s*\\(?\\s*[\\w.]*\\.response(?:text|body)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Exécute directement ce qu’un serveur lui envoie",
+   "en": "Runs whatever a server sends back"
+  },
+  {
+   "name": "Suspicious.Stealer.BrowserSecrets",
+   "ext": [
+    "py",
+    "pyw"
+   ],
+   "all": [
+    "(?i)login data|local state|cookies\\.sqlite|logins\\.json",
+    "(?i)os_crypt|encrypted_key|logins|password|cookies",
+    "(?i)requests\\.post|urlopen|socket\\.|smtplib|webhook"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Lit les secrets du navigateur et les envoie",
+   "en": "Reads the browser’s secrets and sends them away"
+  },
+  {
+   "name": "Suspicious.Stealer.ClipboardSwap",
+   "ext": [
+    "ps1",
+    "psm1"
+   ],
+   "all": [
+    "(?i)get-clipboard",
+    "(?i)set-clipboard",
+    "\\[13\\]|\\bbc1|0x\\[|\\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\\b|\\b0x[a-fA-F0-9]{40}\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Remplace les adresses de portefeuille que vous copiez",
+   "en": "Swaps wallet addresses you copy"
+  },
+  {
+   "name": "Suspicious.Defense.AmsiTamper",
+   "ext": [
+    "ps1",
+    "psm1"
+   ],
+   "all": [
+    "(?i)\\[ref\\]\\.assembly\\.gettypes?\\(",
+    "(?i)nonpublic",
+    "(?i)setvalue\\("
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Modifie l’analyse antivirus de PowerShell depuis l’intérieur",
+   "en": "Tampers with PowerShell’s antivirus scanning from inside"
+  },
+  {
+   "name": "Suspicious.Persistence.WmiSubscription",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)__eventfilter",
+    "(?i)commandlineeventconsumer|activescripteventconsumer"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "S’installe dans les événements de Windows pour revenir toute seule",
+   "en": "Plants itself in Windows events so it comes back by itself"
+  },
+  {
+   "name": "Suspicious.Ransom.ShadowDelete",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)win32_shadowcopy",
+    "(?i)-methodname\\s+[\\x22']?delete|\\.delete\\(\\)|remove-ciminstance|remove-wmiobject"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Détruit les sauvegardes de Windows",
+   "en": "Destroys Windows backups"
+  },
+  {
+   "name": "Suspicious.Web.ClickFix",
+   "ext": [
+    "hta",
+    "htm",
+    "html"
+   ],
+   "all": [
+    "(?i)clipboard\\.write(?:text)?\\s*\\(|execcommand\\s*\\(\\s*['\\x22]copy",
+    "(?i)\\b(?:windows|win)\\b(?:\\s+(?:logo\\s+)?key)?(?:\\s|<[^>]{0,60}>|&nbsp;)*\\+(?:\\s|<[^>]{0,60}>|&nbsp;)*(?:<[^>]{0,60}>)?(?:r|x)\\b|windows\\s+(?:logo\\s+)?key\\s+and\\s+press\\s+r\\b",
+    "(?i)\\b(?:ctrl|control)\\b(?:\\s|<[^>]{0,60}>|&nbsp;)*\\+(?:\\s|<[^>]{0,60}>|&nbsp;)*(?:<[^>]{0,60}>)?v\\b",
+    "(?i)not a robot|robot check|captcha|verify (?:that )?you|human verification|powershell|mshta|\\bcmd(?:\\.exe)?\\s*/c|\\bcurl\\b|msiexec|regsvr32|rundll32|certutil|-enc\\b|\\batob\\s*\\("
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Fait coller et exécuter une commande cachée (faux contrôle « je ne suis pas un robot »)",
+   "en": "Gets you to paste and run a command (fake \"I am not a robot\" check)"
+  },
+  {
+   "name": "Suspicious.Defense.RemoveDefinitions",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bmpcmdrun(?:\\.exe)?[\\x22']?\\s+-removedefinitions\\b[^\\r\\n]*-all\\b"
+   ],
+   "none": [
+    "(?i)-signatureupdate|update-mpsignature"
+   ],
+   "severe": false,
+   "process": true,
+   "fr": "Supprime toutes les définitions de Microsoft Defender",
+   "en": "Removes all of Microsoft Defender's definitions"
+  },
+  {
+   "name": "Suspicious.Ransom.ShadowDelete",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bdiskshadow(?:\\.exe)?\\b",
+    "(?i)\\bdelete\\s+shadows\\b"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Détruit les sauvegardes de Windows avec diskshadow",
+   "en": "Destroys Windows backups with diskshadow"
+  },
+  {
+   "name": "Suspicious.Stealer.PasswordDatabase",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\besentutl(?:\\.exe)?\\b[^\\r\\n]*/y\\b[^\\r\\n]*(?:\\\\config\\\\(?:sam|security|system)\\b|ntds\\.dit)"
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Copie la base des mots de passe de Windows avec esentutl",
+   "en": "Copies the Windows password database with esentutl"
+  },
+  {
+   "name": "Suspicious.Recon.DomainExfiltration",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\bnet1?(?:\\.exe)?\\s+group\\s+[\\x22'](?:domain|enterprise) admins[\\x22']|\\bnltest(?:\\.exe)?\\s+/(?:domain_trusts|dclist)",
+    "(?i)\\bcurl(?:\\.exe)?\\b[^\\r\\n]*\\s(?:(?-i:-F|-T)|--upload-file|--data-binary|-d\\s+@)|uploadfile|uploaddata|send-mailmessage|invoke-restmethod[^\\r\\n]*-method\\s+post|webhook|\\bftp(?:\\.exe)?\\s+-s:"
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Dresse la liste des administrateurs du réseau puis l’envoie ailleurs",
+   "en": "Lists the network's administrators, then sends it away"
+  },
+  {
+   "name": "Suspicious.Defense.MemoryPatch",
+   "ext": [
+    "ps1",
+    "psm1"
+   ],
+   "all": [
+    "(?i)virtualprotect",
+    "(?i)getprocaddress|getdelegateforfunctionpointer",
+    "(?i)marshal\\]::(?:copy|write(?:byte|int32|int64))"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Réécrit le code d’un programme en mémoire pour aveugler les protections",
+   "en": "Rewrites a program's code in memory to blind the protections"
+  },
+  {
+   "name": "Suspicious.PowerShell.Obfuscated",
+   "ext": [
+    "bat",
+    "cmd",
+    "hta",
+    "js",
+    "jse",
+    "lnk",
+    "ps1",
+    "psm1",
+    "vbe",
+    "vbs",
+    "wsf",
+    "wsh"
+   ],
+   "all": [
+    "(?i)\\$(?:env:comspec|pshome|shellid)\\s*\\[\\s*\\d+\\s*,|\\$verbosepreference\\.tostring\\(\\)\\s*\\["
+   ],
+   "none": [],
+   "severe": true,
+   "process": true,
+   "fr": "Épelle une commande lettre par lettre à partir de variables de Windows",
+   "en": "Spells a command letter by letter out of Windows variables"
+  },
+  {
+   "name": "Suspicious.Backdoor.ReverseShell",
+   "ext": [
+    "js",
+    "jse"
+   ],
+   "all": [
+    "child_process",
+    "(?i)\\b(?:spawn|execfile|exec)\\s*\\(\\s*['\\x22](?:cmd(?:\\.exe)?|powershell(?:\\.exe)?|pwsh|(?:/bin/)?(?:ba)?sh)['\\x22]",
+    "(?i)\\.pipe\\s*\\(\\s*\\w+(?:\\.\\w+)?\\.stdin\\b|\\.std(?:out|err)\\.pipe\\s*\\(",
+    "net\\.(?:Socket|connect|createConnection)|new\\s+(?:net\\.)?Socket\\s*\\("
+   ],
+   "none": [],
+   "severe": false,
+   "process": false,
+   "fr": "Donne la main sur l’ordinateur à un serveur distant",
+   "en": "Hands control of the computer to a remote server"
+  },
+  {
+   "name": "Suspicious.Stealer.TokenOrWebhook",
+   "ext": [
+    "js",
+    "jse",
+    "ps1",
+    "psm1",
+    "py",
+    "pyw"
+   ],
+   "all": [
+    "(?i)leveldb",
+    "(?i)discord(?:app)?\\.com/api/webhooks|api\\.telegram\\.org/bot",
+    "(?i)discord|token"
+   ],
+   "none": [],
+   "severe": true,
+   "process": false,
+   "fr": "Vole les jetons de connexion et les envoie",
+   "en": "Steals sign-in tokens and sends them away"
+  }
+ ],
+ "signatures": {
+  "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": "EICAR-Test-File"
+ }
+}

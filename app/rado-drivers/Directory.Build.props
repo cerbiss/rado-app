@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings shared by the three driver projects, read before the C++ defaults.
+
+  SignMode is Off on purpose: otherwise the WDK may create a signing certificate on the
+  build machine. Signing is a separate, explicit step (scripts/Sign-Drivers.ps1).
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ConfigurationType>Driver</ConfigurationType>
+    <DriverType>WDM</DriverType>
+    <PlatformToolset>WindowsKernelModeDriver10.0</PlatformToolset>
+    <TargetVersion>Windows10</TargetVersion>
+    <!-- Windows 10 2004: the first with ExAllocatePool2. -->
+    <_NT_TARGET_VERSION>0x0A000008</_NT_TARGET_VERSION>
+    <WindowsTargetPlatformVersion Condition="'$(WindowsTargetPlatformVersion)'==''">$(LatestTargetPlatformVersion)</WindowsTargetPlatformVersion>
+    <SignMode>Off</SignMode>
+    <EnableInf2cat>false</EnableInf2cat>
+    <ApiValidator_Enable>false</ApiValidator_Enable>
+  </PropertyGroup>
+</Project>

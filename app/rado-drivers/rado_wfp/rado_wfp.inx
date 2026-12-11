@@ -1,0 +1,50 @@
+;
+; rado_wfp.inx: network filtering callouts, test signing only.
+;
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = "WFPCALLOUTS"
+ClassGuid   = {57465043-616C-6C6F-7574-5F636C617373}
+Provider    = %Provider%
+DriverVer   =
+CatalogFile = rado_wfp.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %Disk%
+
+[SourceDisksFiles]
+rado_wfp.sys = 1
+
+[DefaultInstall.NT$ARCH$]
+CopyFiles = Rado.Files
+
+[DefaultInstall.NT$ARCH$.Services]
+AddService = rado_wfp,, Rado.Service
+
+[DefaultUninstall.NT$ARCH$]
+LegacyUninstall = 1
+
+[DefaultUninstall.NT$ARCH$.Services]
+DelService = rado_wfp,0x200
+
+[Rado.Files]
+rado_wfp.sys
+
+[Rado.Service]
+DisplayName   = %ServiceName%
+Description   = %ServiceDescription%
+ServiceBinary = %13%\rado_wfp.sys
+ServiceType   = 1          ; SERVICE_KERNEL_DRIVER
+StartType     = 3          ; demand
+ErrorControl  = 1
+Dependencies  = BFE
+
+[Strings]
+Provider           = "RADO"
+Disk               = "RADO driver disk"
+ServiceName        = "RADO network shield"
+ServiceDescription = "Applies the RADO service's network rules"

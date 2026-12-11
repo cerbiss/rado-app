@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/rado-core", "crates/rado-ipc", "crates/rado-svc", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+# The engine runs regexes over every file, so optimise it even while developing.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.rado-core]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# Unwinding, so that a process frozen by the guard is always released.
+panic = "unwind"
